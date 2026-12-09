@@ -1,0 +1,13 @@
+{
+  "_como_usar": "Exemplo. Para um cliente novo, copie modelo/mapa-entidades.exemplo.json (gerado pelo exportador) para clientes/<nome-do-cliente>/mapa-entidades.json. À esquerda fica a entidade da casa; à direita, escreva a do cliente.",
+  "textos": {
+    "Fernando": "João"
+  },
+  "entidades": {
+    "light.living_teto": "light.sala_estar_spots",
+    "light.living_fita": "light.sala_estar_fita_led",
+    "climate.living": "climate.ar_sala",
+    "media_player.living": "media_player.sonos_sala",
+    "cover.living_cortina": "cover.cortina_sala"
+  }
+}

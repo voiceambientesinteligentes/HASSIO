@@ -1,0 +1,10 @@
+# Nunca versionar segredos
+secrets.yaml
+*.token
+.env
+.env.*
+.storage/
+*.db
+*.db-*
+*.log
+node_modules/
