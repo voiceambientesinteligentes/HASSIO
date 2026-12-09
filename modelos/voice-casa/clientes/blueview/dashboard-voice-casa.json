@@ -1,0 +1,43 @@
+{
+  "kiosk_mode": { "hide_header": true, "user_settings": [{ "users": ["user blueview"], "hide_sidebar": true }] },
+  "views": [
+    {
+      "title": "Casa",
+      "path": "casa",
+      "type": "panel",
+      "icon": "mdi:home-lightbulb-outline",
+      "cards": [
+        {
+          "type": "custom:voice-casa-card",
+          "brand": "BLUEVIEW TOWER",
+          "badge": "v8",
+          "location": "Balneário Camboriú",
+          "start_room": "suite06",
+          "extras_title": "Equipamentos",
+          "rooms": [
+            {
+              "id": "suite06",
+              "name": "Suíte 06",
+              "zone": "intima",
+              "span": "wide",
+              "image": "/local/voice-casa/suite06.jpg",
+              "climate": "climate.ar_suite_06",
+              "lights": [
+                { "group": "Suíte", "name": "Luz", "icon": "mdi:ceiling-light-outline", "entity": null },
+                { "group": "Suíte", "name": "Cabeceira", "icon": "mdi:wall-sconce-flat-outline", "entity": null },
+                { "group": "Suíte", "name": "Cortineiro", "icon": "mdi:led-strip-variant", "entity": null },
+                { "group": "Suíte", "name": "Pendente", "icon": "mdi:ceiling-light-multiple-outline", "entity": null },
+                { "group": "Suíte", "name": "Roupeiro", "icon": "mdi:wardrobe-outline", "entity": null },
+                { "group": "Banheiro", "name": "Luz", "icon": "mdi:ceiling-light-outline", "entity": null },
+                { "group": "Banheiro", "name": "Box", "icon": "mdi:shower-head", "entity": null }
+              ],
+              "extras": [
+                { "name": "TV (flap)", "icon": "mdi:television", "entity": "switch.flap_tv_suite_06", "on_label": "aberto", "off_label": "fechado" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
