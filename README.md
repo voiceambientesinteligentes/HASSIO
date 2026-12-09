@@ -5,5 +5,5 @@ para replicar nos clientes.
 
 ## Conteúdo
 
-- [`modelos/voice-card`](modelos/voice-card/README.md): a dashboard VOICE Card como modelo para
+- [`modelos/voice-casa`](modelos/voice-casa/README.md): a dashboard VOICE Casa (card próprio) como modelo para
   clientes (exportar da casa, trocar as entidades, instalar no cliente).
