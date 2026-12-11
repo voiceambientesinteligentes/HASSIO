@@ -326,6 +326,10 @@ ha-icon { --mdc-icon-size:20px; display:inline-flex; }
 
 
 
+
+
+
+
 /* ---------- v8 (cliente): CSS extra para pontos liga/desliga, extras e "a vincular" ---------- */
 const VK_CSS_V8 = `
 .row .st { flex:1; font-size:12px; color:rgba(255,255,255,.7); }
@@ -338,6 +342,8 @@ const VK_CSS_V8 = `
 .row .lt.ex.on { background:#9fd3ff; color:#0b1b29; box-shadow:0 0 14px rgba(159,211,255,.45); }
 `;
 
+/* escala de temperatura do ar: 18 azul > 21 ciano > 24 ambar > 27 laranja > 30 vermelho */
+const VK_TS = [[0, [40, 120, 255]], [0.25, [80, 210, 255]], [0.5, [255, 205, 110]], [0.75, [255, 130, 50]], [1, [255, 45, 45]]];
 const VK_MODES = { off: "Desligado", cool: "Frio", heat: "Quente", dry: "Seco", fan_only: "Ventilar", auto: "Auto", heat_cool: "Auto" };
 const VK_DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
@@ -413,6 +419,7 @@ class VoiceCasaCard extends HTMLElement {
       (r.lights || []).forEach((l) => l.entity && out.push(l.entity));
       (r.extras || []).forEach((x) => x.entity && out.push(x.entity));
       ["climate", "media", "temperature_sensor", "humidity_sensor"].forEach((k) => r[k] && out.push(r[k]));
+      (r.climates || []).forEach((x) => x.entity && out.push(x.entity));
     });
     (c.scenes || []).forEach((x) => x.entity && out.push(x.entity));
     if (c.weather) out.push(c.weather);
@@ -423,7 +430,7 @@ class VoiceCasaCard extends HTMLElement {
   _sync() {
     const c = this._config, s = this._s;
     s.rooms = c.rooms.map((r) => {
-      const cl = this._st(r.climate);
+      const cl = this._st(r.climate || (r.climates && r.climates[0] && r.climates[0].entity));
       const temp = r.temperature_sensor ? this._num(r.temperature_sensor) : cl && cl.attributes.current_temperature != null ? cl.attributes.current_temperature : null;
       return { id: r.id, name: r.name, zone: r.zone || "todos", area: r.area || "", span: r.span || "", temp, hum: r.humidity_sensor ? this._num(r.humidity_sensor) : null, cfg: r };
     });
@@ -442,15 +449,16 @@ class VoiceCasaCard extends HTMLElement {
         const st = this._st(x.entity);
         s.extras.push({ id: `${r.id}:x${j}`, name: x.name, on_label: x.on_label, off_label: x.off_label, icon: x.icon || "mdi:toggle-switch-outline", room: r.id, entity: x.entity || null, linked: !!st, on: !!(st && ["on", "open", "playing"].includes(st.state)) });
       });
-      const cl = this._st(r.climate);
-      if (r.climate) {
+      const acs = r.climates ? r.climates.filter((x) => x.entity) : r.climate ? [{ entity: r.climate }] : [];
+      acs.forEach((ac, k) => {
+        const cl = this._st(ac.entity);
         const a = cl ? cl.attributes : {};
         let target = a.temperature != null ? a.temperature : 22;
-        if (s.ovr && s.ovr.kind === "clima" && s.ovr.room === r.id) target = s.ovr.v;
-        s.climates.push({ id: r.climate, room: r.id, linked: !!cl, on: !!(cl && cl.state !== "off" && cl.state !== "unavailable"), target, hvac: cl ? cl.state : "off",
+        if (s.ovr && s.ovr.kind === "clima" && s.ovr.id === ac.entity) target = s.ovr.v;
+        s.climates.push({ id: ac.entity, k, name: ac.name || "Ar " + String(k + 1).padStart(2, "0"), room: r.id, linked: !!cl, on: !!(cl && cl.state !== "off" && cl.state !== "unavailable"), target, hvac: cl ? cl.state : "off",
           mode: VK_MODES[cl && cl.state] || (cl ? cl.state : ""), min: a.min_temp != null ? a.min_temp : 16, max: a.max_temp != null ? a.max_temp : 30, step: a.target_temp_step || 1,
           modes: (a.hvac_modes || []).filter((m) => m !== "off") });
-      }
+      });
       const mp = this._st(r.media);
       if (r.media) {
         const a = mp ? mp.attributes : {};
@@ -491,6 +499,8 @@ class VoiceCasaCard extends HTMLElement {
     if (w && w.attributes.temperature != null) t += ` · ${this._f(Math.round(w.attributes.temperature))}° lá fora`;
     return t;
   }
+  _cl(room) { const all = this._s.climates.filter((x) => x.room === room); const k = (this._s.acSel || {})[room] || 0; return all[k] || all[0]; }
+  _cls(room) { return this._s.climates.filter((x) => x.room === room); }
   _ls(r) { return this._s.lights.filter((l) => l.room === r); }
   _lx(r) { return this._ls(r).filter((l) => l.linked); }
   _level(r) { const on = this._lx(r).filter((l) => l.on); return on.length ? Math.round(on.reduce((a, l) => a + l.bri, 0) / on.length) : 0; }
@@ -499,6 +509,7 @@ class VoiceCasaCard extends HTMLElement {
   /* padrão aprovado: o render acompanha o nível de luz */
   _filter(lvl) { return `brightness(${(0.28 + (lvl / 100) * 0.72).toFixed(2)}) saturate(${(0.7 + lvl / 330).toFixed(2)})`; }
 
+  _tc(val) { const v = Math.max(0, Math.min(1, val)); for (let i = 1; i < VK_TS.length; i++) { const [p0, c0] = VK_TS[i - 1], [p1, c1] = VK_TS[i]; if (v <= p1) { const f = (v - p0) / (p1 - p0); return c0.map((x, k) => Math.round(x + (c1[k] - x) * f)); } } return VK_TS[VK_TS.length - 1][1]; }
   _arc(val, color) {
     const cx = 75, cy = 75, R = 68;
     const p = (a) => [cx + R * Math.cos((a * Math.PI) / 180), cy + R * Math.sin((a * Math.PI) / 180)];
@@ -510,10 +521,16 @@ class VoiceCasaCard extends HTMLElement {
       const a = (135 + k * 10) * Math.PI / 180, r1 = k % 9 === 0 ? 54 : 57;
       ticks += `<line x1="${(cx + 60 * Math.cos(a)).toFixed(1)}" y1="${(cy + 60 * Math.sin(a)).toFixed(1)}" x2="${(cx + r1 * Math.cos(a)).toFixed(1)}" y2="${(cy + r1 * Math.sin(a)).toFixed(1)}" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`;
     }
-    return `<svg viewBox="0 0 150 150">
-      <path d="${path(135, 405)}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4" stroke-linecap="round"/>
+    let defs = "", stroke = color, glow = color;
+    if (color === "temp") {
+      glow = `rgb(${this._tc(val).join(",")})`;
+      defs = `<defs><linearGradient id="vkTemp" gradientUnits="userSpaceOnUse" x1="7" y1="0" x2="143" y2="0">${VK_TS.map(([o, c]) => `<stop offset="${o}" stop-color="rgb(${c.join(",")})"/>`).join("")}</linearGradient></defs>`;
+      stroke = "url(#vkTemp)";
+    }
+    return `<svg viewBox="0 0 150 150">${defs}
+      <path d="${path(135, 405)}" fill="none" stroke="${color === "temp" ? "url(#vkTemp)" : "rgba(255,255,255,.12)"}" stroke-opacity="${color === "temp" ? .28 : 1}" stroke-width="4" stroke-linecap="round"/>
       ${ticks}
-      ${val > 0 ? `<path d="${path(135, end)}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${color})"/>` : ""}
+      ${val > 0 ? `<path d="${path(135, end)}" fill="none" stroke="${stroke}" stroke-width="${color === "temp" ? 6 : 4}" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${glow})"/>` : ""}
       <circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${val > 0 ? 7 : 5}" fill="${val > 0 ? "#fff" : "rgba(255,255,255,.45)"}"/>
     </svg>`;
   }
@@ -620,7 +637,7 @@ class VoiceCasaCard extends HTMLElement {
     const s = this._s;
     const lvl = this._level(r.id);
     const ls = this._lx(r.id), lon = ls.filter((l) => l.on).length;
-    const c = s.climates.find((x) => x.room === r.id);
+    const c = this._cl(r.id);
     const m = s.media.find((x) => x.room === r.id);
     const k = s.rooms.indexOf(r);
     return `<div class="tile ${r.span} ${lvl ? "" : "off"}" data-act="open" data-v="${k}">
@@ -639,7 +656,7 @@ class VoiceCasaCard extends HTMLElement {
     const ls = this._ls(r.id), lx = this._lx(r.id);
     const anyDim = lx.some((l) => l.dim);
     const xs = s.extras.filter((x) => x.room === r.id);
-    const c = s.climates.find((x) => x.room === r.id);
+    const c = this._cl(r.id);
     const m = s.media.find((x) => x.room === r.id);
     const n = s.rooms.length;
     const prev = s.rooms[(s.i - 1 + n) % n], next = s.rooms[(s.i + 1) % n];
@@ -649,7 +666,9 @@ class VoiceCasaCard extends HTMLElement {
     const lon = lx.filter((l) => l.on).length;
     const kl = lx.length ? knob("luz", lvl ? "" : "off", this._arc(lvl / 100, "rgb(255,196,128)"), lvl ? (anyDim ? lvl : "On") : "Off", lvl && anyDim ? "%" : "", "Luz", "Iluminação", `${lon} de ${this._pl(lx.length, "ponto", "pontos")}`)
       : knob("luz", "na", this._arc(0, "rgb(255,196,128)"), "—", "", "Luz", "Iluminação", "a vincular");
-    const kc = c ? knob("clima", c.on ? "" : "off", this._arc(c.on ? (c.target - c.min) / (c.max - c.min) : 0, "#9fd3ff"), c.target, "°", c.on ? c.mode : "Desligado", "Climatização", c.on ? (r.temp != null ? (r.temp > c.target ? "resfriando" : "mantendo") : "ligado") : "toque p/ ligar")
+    const cv = c ? (c.target - c.min) / (c.max - c.min) : 0, cc = this._tc(cv).join(",");
+    const kc = c ? knob("clima", c.on ? "" : "off", this._arc(c.on ? Math.max(0.02, cv) : 0, "temp"), c.target, "°", c.on ? c.mode : "Desligado", this._cls(r.id).length > 1 ? c.name : "Climatização", c.on ? (r.temp != null ? (r.temp > c.target ? "resfriando" : "mantendo") : "ligado") : "toque p/ ligar")
+      .replace('class="core"', c.on ? `class="core" style="color:#fff;text-shadow:0 0 8px rgb(${cc});background:radial-gradient(circle at 50% 35%, rgba(${cc},.55), rgba(${cc},.18) 72%);box-shadow:inset 0 0 0 2px rgb(${cc}), 0 0 22px rgba(${cc},.55)"` : 'class="core"')
       : knob("clima", "na", this._arc(0, "#9fd3ff"), "—", "", "Sem ar", "Climatização", "não previsto");
     const ks = m ? knob("som", m.playing ? "" : "off", this._arc(m.playing ? m.vol / 100 : 0, "#ffffff"), m.vol, "", m.playing ? "Volume" : "Pausado", m.name, m.playing ? "tocando" : "pausado") : "";
     const facts = [];
@@ -684,6 +703,7 @@ class VoiceCasaCard extends HTMLElement {
         ${xs.length ? `<div class="box"><h4>${this._config.extras_title || "Equipamentos"}</h4>
           ${xs.map((x) => x.linked ? `<div class="row tg"><div class="lt ex ${x.on ? "on" : ""}" data-act="extra" data-v="${x.id}"><ha-icon icon="${x.icon}"></ha-icon></div><div class="nm" data-act="extra" data-v="${x.id}">${x.name}</div><div class="pc">${x.on ? (x.on_label || "ligado") : (x.off_label || "desligado")}</div></div>`
             : `<div class="row tg na"><div class="lt"><ha-icon icon="${x.icon}"></ha-icon></div><div class="nm">${x.name}</div><div class="pc">a vincular</div></div>`).join("")}</div>` : ""}
+        ${this._cls(r.id).length > 1 ? `<div class="box"><h4>Ar-condicionado<span>escolha qual controlar</span></h4><div class="modes">${this._cls(r.id).map((x) => `<a data-act="acsel" data-v="${x.k}" class="${x.k === c.k ? "act" : ""}">${x.name}${x.on ? " · " + x.target + "°" : ""}</a>`).join("")}</div></div>` : ""}
         ${c && modes ? `<div class="box"><h4>Modo do ar</h4><div class="modes">${modes}</div></div>` : ""}
         ${m ? `<div class="box"><h4>${m.name}</h4><div class="player" style="padding:0;border:none;background:none"><div class="art"><ha-icon icon="mdi:music"></ha-icon></div>
           <div class="tx"><b>${m.title}</b><span>${m.playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ""}${m.artist}</span></div>
@@ -719,10 +739,11 @@ class VoiceCasaCard extends HTMLElement {
       case "playall": { const any = s.media.filter((m) => m.playing); if (any.length) this._call("media_player", "media_pause", { entity_id: any.map((m) => m.id) }); else if (s.media[0]) this._call("media_player", "media_play", { entity_id: s.media[0].id }); return; }
       case "light": { const l = s.lights.find((x) => x.id === v); if (l && l.linked) this._onoff([l.entity], !l.on); s.scene = null; return; }
       case "extra": { const x = s.extras.find((y) => y.id === v); if (x && x.linked) this._onoff([x.entity], !x.on); return; }
-      case "mode": { const c = s.climates.find((x) => x.room === r.id); if (c) this._call("climate", "set_hvac_mode", { entity_id: c.id, hvac_mode: v }); return; }
+      case "acsel": s.acSel = Object.assign({}, s.acSel, { [r.id]: +v }); break;
+      case "mode": { const c = this._cl(r.id); if (c) this._call("climate", "set_hvac_mode", { entity_id: c.id, hvac_mode: v }); return; }
       case "ktoggle": {
         if (v === "luz") { const ls = this._lx(r.id); if (ls.length) this._onoff(roomLights(r.id), !ls.some((l) => l.on)); s.scene = null; }
-        if (v === "clima") { const c = s.climates.find((x) => x.room === r.id); if (c && c.linked) this._call("climate", c.on ? "turn_off" : "turn_on", { entity_id: c.id }); }
+        if (v === "clima") { const c = this._cl(r.id); if (c && c.linked) { if (c.on) this._call("climate", "turn_off", { entity_id: c.id }); else if (c.modes.includes("heat_cool") || c.modes.includes("auto")) this._call("climate", "set_hvac_mode", { entity_id: c.id, hvac_mode: c.modes.includes("heat_cool") ? "heat_cool" : "auto" }); else this._call("climate", "turn_on", { entity_id: c.id }); } }
         if (v === "som") { const m = s.media.find((x) => x.room === r.id); if (m && m.linked) this._call("media_player", "media_play_pause", { entity_id: m.id }); }
         return;
       }
@@ -774,14 +795,14 @@ class VoiceCasaCard extends HTMLElement {
     };
     const conv = (t) => {
       if (kind === "luz") return Math.max(1, Math.round(t * 100));
-      if (kind === "clima") { const c = s.climates.find((x) => x.room === r.id); const st = c.step || 1; return Math.round((c.min + t * (c.max - c.min)) / st) * st; }
+      if (kind === "clima") { const c = this._cl(r.id); const st = c.step || 1; return Math.round((c.min + t * (c.max - c.min)) / st) * st; }
       return Math.round(t * 100);
     };
     const move = (ev) => {
       if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
       if (!moved && kind === "luz") this._live(true);
       moved = true; this._dragging = true;
-      s.ovr = { kind, room: r.id, v: conv(val(ev)) };
+      s.ovr = { kind, room: r.id, v: conv(val(ev)), id: kind === "clima" ? this._cl(r.id).id : undefined };
       this._dragging = false; this._render(); this._dragging = true;
     };
     const up = () => {
@@ -792,7 +813,7 @@ class VoiceCasaCard extends HTMLElement {
       if (moved && s.ovr) {
         const v = s.ovr.v;
         if (kind === "luz") { const ents = this._lx(r.id).filter((l) => l.dim).map((l) => l.entity); this._call("light", "turn_on", { entity_id: ents, brightness_pct: v }); s.scene = null; }
-        if (kind === "clima") { const c = s.climates.find((x) => x.room === r.id); if (c && c.linked) this._call("climate", "set_temperature", { entity_id: c.id, temperature: v }); }
+        if (kind === "clima") { const c = this._cl(r.id); if (c && c.linked) this._call("climate", "set_temperature", { entity_id: c.id, temperature: v }); }
         if (kind === "som") { const m = s.media.find((x) => x.room === r.id); if (m && m.linked) this._call("media_player", "volume_set", { entity_id: m.id, volume_level: v / 100 }); }
         setTimeout(() => { s.ovr = null; this._render(); }, 1500);
       }

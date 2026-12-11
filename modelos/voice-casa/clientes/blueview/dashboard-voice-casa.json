@@ -1,5 +1,15 @@
 {
-  "kiosk_mode": { "hide_header": true, "user_settings": [{ "users": ["user blueview"], "hide_sidebar": true }] },
+  "kiosk_mode": {
+    "hide_header": true,
+    "user_settings": [
+      {
+        "users": [
+          "user blueview"
+        ],
+        "hide_sidebar": true
+      }
+    ]
+  },
   "views": [
     {
       "title": "Casa",
@@ -12,27 +22,483 @@
           "brand": "BLUEVIEW TOWER",
           "badge": "v8",
           "location": "Balneário Camboriú",
-          "start_room": "suite06",
           "extras_title": "Equipamentos",
           "rooms": [
+            {
+              "id": "sala_tv",
+              "name": "Sala de TV",
+              "zone": "social",
+              "span": "wide",
+              "image": "/local/voice-casa/fundos/r06/sala_tv.jpg?v=3",
+              "climate": "climate.ar_sala_tv",
+              "lights": [
+                {
+                  "group": "",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_sl_tv_l8"
+                },
+                {
+                  "group": "",
+                  "name": "Pendente",
+                  "icon": "mdi:ceiling-light-multiple-outline",
+                  "entity": "switch.int_sl_tv_l6"
+                },
+                {
+                  "group": "",
+                  "name": "LED",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_03_corr_01_l3"
+                }
+              ]
+            },
+            {
+              "id": "sala_jantar",
+              "name": "Sala de Jantar",
+              "zone": "social",
+              "image": "/local/voice-casa/fundos/r06/sala_jantar.jpg?v=3",
+              "climate": "climate.ar_sala_jantar",
+              "lights": [
+                {
+                  "group": "",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_sl_tv_l4"
+                },
+                {
+                  "group": "",
+                  "name": "LED",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_sl_tv_l3"
+                },
+                {
+                  "group": "",
+                  "name": "Lustre",
+                  "icon": "mdi:chandelier",
+                  "entity": "switch.int_sl_tv_l5"
+                }
+              ]
+            },
+            {
+              "id": "gourmet",
+              "name": "Espaço Gourmet",
+              "zone": "social",
+              "image": "/local/voice-casa/fundos/r06/gourmet.jpg?v=3",
+              "climate": "climate.ar_espaco_gourmet",
+              "climates": [
+                {
+                  "name": "Gourmet",
+                  "entity": "climate.ar_espaco_gourmet"
+                },
+                {
+                  "name": "Adega",
+                  "entity": "climate.ar_adega"
+                }
+              ],
+              "lights": [
+                {
+                  "group": "Gourmet",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_sl_tv_l1"
+                },
+                {
+                  "group": "Adega",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_sl_tv_l2"
+                },
+                {
+                  "group": "Adega",
+                  "name": "Arandela",
+                  "icon": "mdi:wall-sconce-round-outline",
+                  "entity": "switch.int_esp_gourm_l3"
+                },
+                {
+                  "group": "Adega",
+                  "name": "LED",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_esp_gourm_l4"
+                }
+              ]
+            },
+            {
+              "id": "lavabo",
+              "name": "Lavabo",
+              "zone": "social",
+              "image": "/local/voice-casa/fundos/r06/lavabo.jpg?v=3",
+              "lights": [
+                {
+                  "group": "",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_lavab_l1"
+                },
+                {
+                  "group": "",
+                  "name": "Arandela",
+                  "icon": "mdi:wall-sconce-round-outline",
+                  "entity": "switch.int_lavab_l2"
+                }
+              ]
+            },
+            {
+              "id": "escritorio",
+              "name": "Escritório",
+              "zone": "social",
+              "image": "/local/voice-casa/fundos/r06/escritorio.jpg?v=3",
+              "lights": [
+                {
+                  "group": "",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_escr_left"
+                },
+                {
+                  "group": "",
+                  "name": "Nicho",
+                  "icon": "mdi:wall-sconce-flat-outline",
+                  "entity": "switch.int_escr_center"
+                },
+                {
+                  "group": "",
+                  "name": "Cortineiro",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_escr_right"
+                }
+              ]
+            },
+            {
+              "id": "corredor",
+              "name": "Corredor",
+              "zone": "social",
+              "image": "/local/voice-casa/fundos/r06/corredor.jpg?v=3",
+              "lights": [
+                {
+                  "group": "",
+                  "name": "Luz 1",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_03_corr_01_l2"
+                },
+                {
+                  "group": "",
+                  "name": "Luz 2",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_01_corr_02_center"
+                },
+                {
+                  "group": "",
+                  "name": "LED 2",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_02_corr_02_l2"
+                }
+              ]
+            },
+            {
+              "id": "suite_master",
+              "name": "Suíte Master",
+              "zone": "intima",
+              "span": "wide",
+              "image": "/local/voice-casa/fundos/r06/suite_master.jpg?v=3",
+              "climate": "climate.ar_suite_master",
+              "lights": [
+                {
+                  "group": "Suíte",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_cab_esq_s_m_l3"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Cortineiro",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_cab_dir_s_m_l4"
+                },
+                {
+                  "group": "Closet",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_cab_esq_s_m_l2"
+                },
+                {
+                  "group": "Closet",
+                  "name": "LED",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_clos_s_mm_l2"
+                },
+                {
+                  "group": "Closet",
+                  "name": "Cortineiro",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_cab_esq_s_m_l4"
+                },
+                {
+                  "group": "Closet",
+                  "name": "LED Roupeiro",
+                  "icon": "mdi:wardrobe-outline",
+                  "entity": "switch.int_s_m_l4"
+                }
+              ],
+              "extras": [
+                {
+                  "name": "Flap da TV",
+                  "icon": "mdi:television",
+                  "entity": "switch.flap_tv_suite_master",
+                  "on_label": "aberto",
+                  "off_label": "fechado"
+                }
+              ]
+            },
+            {
+              "id": "suite02",
+              "name": "Suíte 02",
+              "zone": "intima",
+              "image": "/local/voice-casa/fundos/r06/suite02.jpg?v=3",
+              "lights": [
+                {
+                  "group": "Suíte",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_s_02_l2"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Cabeceira",
+                  "icon": "mdi:wall-sconce-flat-outline",
+                  "entity": "switch.int_cab_dir_s_02_l4"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Arandela",
+                  "icon": "mdi:wall-sconce-round-outline",
+                  "entity": "switch.int_cab_dir_s_02_l1"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Cortineiro",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_cab_dir_s_02_l3"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_banh_02_left"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Espelho",
+                  "icon": "mdi:mirror-rectangle",
+                  "entity": "switch.int_banh_02_center"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Box",
+                  "icon": "mdi:shower-head",
+                  "entity": "switch.int_banh_02_right"
+                }
+              ]
+            },
+            {
+              "id": "suite04",
+              "name": "Suíte 04",
+              "zone": "intima",
+              "image": "/local/voice-casa/fundos/r06/suite04.jpg?v=3",
+              "lights": [
+                {
+                  "group": "Suíte",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_cab_s04_l4"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Cabeceira",
+                  "icon": "mdi:wall-sconce-flat-outline",
+                  "entity": "switch.int_cab_s04_l3"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Arandela",
+                  "icon": "mdi:wall-sconce-round-outline",
+                  "entity": "switch.int_cab_s04_l2"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Cortineiro",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_cab_s04_l1"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_banh_s04_l1"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Box",
+                  "icon": "mdi:shower-head",
+                  "entity": "switch.int_banh_s04_l2"
+                }
+              ],
+              "extras": [
+                {
+                  "name": "Tomada do banheiro",
+                  "icon": "mdi:power-socket-de",
+                  "entity": "switch.int_banh_s04_l3"
+                }
+              ]
+            },
+            {
+              "id": "suite05",
+              "name": "Suíte 05",
+              "zone": "intima",
+              "image": "/local/voice-casa/fundos/r06/suite05.jpg?v=3",
+              "lights": [
+                {
+                  "group": "Suíte",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_s_05_left"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Arandela",
+                  "icon": "mdi:wall-sconce-round-outline",
+                  "entity": "switch.int_cab_esq_s05_center"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Cortineiro",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_cab_esq_s05_left"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_banh_s_05_left"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Espelho",
+                  "icon": "mdi:mirror-rectangle",
+                  "entity": "switch.int_banh_s_05_center"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Box",
+                  "icon": "mdi:shower-head",
+                  "entity": "switch.int_banh_s_05_right"
+                }
+              ]
+            },
             {
               "id": "suite06",
               "name": "Suíte 06",
               "zone": "intima",
               "span": "wide",
-              "image": "/local/voice-casa/suite06.jpg",
+              "image": "/local/voice-casa/fundos/r06/suite06.jpg?v=3",
               "climate": "climate.ar_suite_06",
               "lights": [
-                { "group": "Suíte", "name": "Luz", "icon": "mdi:ceiling-light-outline", "entity": null },
-                { "group": "Suíte", "name": "Cabeceira", "icon": "mdi:wall-sconce-flat-outline", "entity": null },
-                { "group": "Suíte", "name": "Cortineiro", "icon": "mdi:led-strip-variant", "entity": null },
-                { "group": "Suíte", "name": "Pendente", "icon": "mdi:ceiling-light-multiple-outline", "entity": null },
-                { "group": "Suíte", "name": "Roupeiro", "icon": "mdi:wardrobe-outline", "entity": null },
-                { "group": "Banheiro", "name": "Luz", "icon": "mdi:ceiling-light-outline", "entity": null },
-                { "group": "Banheiro", "name": "Box", "icon": "mdi:shower-head", "entity": null }
+                {
+                  "group": "Suíte",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_s_06_l3"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Cabeceira",
+                  "icon": "mdi:wall-sconce-flat-outline",
+                  "entity": "switch.int_cab_dir_s_06_l1"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Arandela",
+                  "icon": "mdi:wall-sconce-round-outline",
+                  "entity": "switch.int_cab_esq_s_06_l4"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Cortineiro",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_cab_esq_s_06_l3"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Pendente",
+                  "icon": "mdi:ceiling-light-multiple-outline",
+                  "entity": "switch.int_cab_dir_s_06_l2"
+                },
+                {
+                  "group": "Suíte",
+                  "name": "Roupeiro",
+                  "icon": "mdi:wardrobe-outline",
+                  "entity": "switch.int_cab_esq_s_06_l1"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_banh_s_06_l1"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Box",
+                  "icon": "mdi:shower-head",
+                  "entity": "switch.int_banh_s_06_l2"
+                }
               ],
               "extras": [
-                { "name": "TV (flap)", "icon": "mdi:television", "entity": "switch.flap_tv_suite_06", "on_label": "aberto", "off_label": "fechado" }
+                {
+                  "name": "TV (flap)",
+                  "icon": "mdi:television",
+                  "entity": "switch.flap_tv_suite_06",
+                  "on_label": "aberto",
+                  "off_label": "fechado"
+                }
+              ]
+            },
+            {
+              "id": "loucaria",
+              "name": "Louçaria",
+              "zone": "servico",
+              "image": "/local/voice-casa/fundos/r06/loucaria.jpg?v=3",
+              "lights": [
+                {
+                  "group": "",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_loucar_l1"
+                },
+                {
+                  "group": "",
+                  "name": "LED",
+                  "icon": "mdi:led-strip-variant",
+                  "entity": "switch.int_loucar_l2"
+                }
+              ]
+            },
+            {
+              "id": "area_servico",
+              "name": "Área de Serviço",
+              "zone": "servico",
+              "image": "/local/voice-casa/fundos/r06/area_servico.jpg?v=3",
+              "lights": [
+                {
+                  "group": "Área de Serviço",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_01_area_serv"
+                },
+                {
+                  "group": "Banheiro",
+                  "name": "Luz",
+                  "icon": "mdi:ceiling-light-outline",
+                  "entity": "switch.int_banh_area_serv"
+                }
               ]
             }
           ]
