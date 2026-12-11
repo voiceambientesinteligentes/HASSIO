@@ -1,0 +1,643 @@
+# =====================================================================
+# VOICE SENTINELA - Blue View - v1.0 (11/12/2026)
+# Arquitetura: modelos/voice-casa/clientes/blueview/SENTINELA-blueview-arquitetura.md
+# Camadas: N0 Base | N1 Rede (UniFi - PENDENTE) | N2 Servidor | N3 Barramentos
+#          N4 Campo | N5 Logica (paralelos) | N6 Paineis | SEG Seguranca
+# Alertas: push no Zenfold_Decorado_Blue (P1/P2 na hora; P3/P4 em resumo).
+# NUNCA aciona luz/ar/som, exceto a re-sincronizacao de paralelos (aprovada
+# pelo Fernando em 11/12, max 3x/h por grupo). Nivel 2 so por botao no push.
+# =====================================================================
+
+input_boolean:
+  sentinela_ativo:
+    name: "Sentinela - Ativo"
+    icon: mdi:shield-check
+  sentinela_manutencao:
+    name: "Sentinela - Modo manutencao"
+    icon: mdi:wrench-clock
+
+mqtt:
+  sensor:
+    - name: "Sentinela eventos pendentes"
+      unique_id: voice_sentinela_eventos
+      state_topic: "voice/sentinela/eventos"
+      value_template: "{{ value_json.pendentes | count }}"
+      json_attributes_topic: "voice/sentinela/eventos"
+      icon: mdi:bell-badge
+    - name: "Sentinela paralelos corrigidos 24h"
+      unique_id: voice_sentinela_paralelos
+      state_topic: "voice/sentinela/paralelos"
+      value_template: "{{ value_json.historico | selectattr('t','gt', now().timestamp() - 86400) | list | count }}"
+      json_attributes_topic: "voice/sentinela/paralelos"
+      icon: mdi:link-variant
+      unit_of_measurement: "correcoes"
+
+template:
+  - sensor:
+      - name: "Sentinela status"
+        unique_id: voice_sentinela_status
+        icon: mdi:shield-home
+        state: >
+          {% if is_state('input_boolean.sentinela_manutencao','on') %}manutencao
+          {% elif not is_state('binary_sensor.zigbee2mqtt_bridge_connection_state','on') %}critico
+          {% elif states('sensor.voice_sentinela_erros_da_antena_1h') | int(0) > 30 %}alerta
+          {% elif (states('sensor.system_monitor_utilizacao_do_disco') | float(0)) > 90 %}alerta
+          {% elif (states('sensor.sentinela_eventos_pendentes') | int(0)) > 0 %}atencao
+          {% else %}ok{% endif %}
+        attributes:
+          n2_servidor: >
+            {{ 'ok' if (states('sensor.system_monitor_utilizacao_do_disco') | float(0)) < 80
+               and (states('sensor.system_monitor_uso_de_memoria_2') | float(0)) < 90 else 'atencao' }}
+          n3_antena: "{{ 'ok' if is_state('binary_sensor.zigbee2mqtt_bridge_connection_state','on') else 'offline' }}"
+          n3_erros_1h: "{{ states('sensor.voice_sentinela_erros_da_antena_1h') }}"
+          n4_indisponiveis: >
+            {{ integration_entities('mqtt') | select('match','switch\\.int') | select('is_state','unavailable') | list | count }}
+          n4_soundsmart_off: >
+            {{ ['media_player.soundsmart_9e6a','media_player.soundsmart_9e67','media_player.soundsmart_9eb8'] | select('is_state','unavailable') | list | count }}
+          n5_paralelos_24h: "{{ states('sensor.sentinela_paralelos_corrigidos_24h') }}"
+          n1_rede: "pendente_unifi"
+
+script:
+  sentinela_alerta:
+    alias: "Sentinela - Enviar alerta"
+    mode: queued
+    max: 30
+    fields:
+      sev: {description: "P1 P2 P3 P4"}
+      titulo: {description: "Titulo curto"}
+      mensagem: {description: "Causa, impacto, o que foi feito, proximo passo"}
+      tag: {description: "id do incidente"}
+      acoes: {description: "lista de botoes (opcional)"}
+    sequence:
+      - condition: state
+        entity_id: input_boolean.sentinela_ativo
+        state: "on"
+      - condition: template
+        value_template: "{{ sev in ['P1','P2'] or is_state('input_boolean.sentinela_manutencao','off') }}"
+      - condition: template
+        value_template: >
+          {{ sev in ['P1','P2'] or tag not in ((state_attr('sensor.sentinela_eventos_pendentes','pendentes') or []) | map(attribute='tag') | list) }}
+      - action: logbook.log
+        data:
+          name: "Sentinela"
+          message: "[{{ sev }}] {{ titulo }} - {{ mensagem }}"
+          entity_id: sensor.sentinela_status
+      - if:
+          - condition: template
+            value_template: "{{ sev in ['P1','P2'] }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: "sentinela_{{ tag }}"
+              title: "Sentinela {{ sev }} - {{ titulo }}"
+              message: "{{ mensagem }}"
+          - action: notify.mobile_app_zenfold_decorado_blue
+            data:
+              title: "{{ '🔴' if sev == 'P1' else '🟠' }} Blue View {{ sev }}: {{ titulo }}"
+              message: "{{ mensagem }}"
+              data:
+                tag: "sentinela_{{ tag }}"
+                group: "sentinela_blueview"
+                channel: "{{ 'Sentinela Critico' if sev == 'P1' else 'Sentinela' }}"
+                importance: high
+                priority: high
+                ttl: 0
+                actions: "{{ acoes if acoes is defined and acoes else [] }}"
+        else:
+          - variables:
+              fila_old: "{{ state_attr('sensor.sentinela_eventos_pendentes','pendentes') or [] }}"
+              fila: >
+                {{ ([{'t': now().timestamp() | int, 'h': now().strftime('%d/%m %H:%M'), 's': sev, 'tag': tag, 'ti': titulo, 'm': mensagem[:200]}]
+                   + (fila_old | rejectattr('tag','eq',tag) | list))[:40] }}
+          - action: mqtt.publish
+            data:
+              topic: "voice/sentinela/eventos"
+              retain: true
+              payload: "{{ {'pendentes': fila} | tojson }}"
+
+  sentinela_resolvido:
+    alias: "Sentinela - Incidente resolvido"
+    mode: queued
+    max: 30
+    fields:
+      titulo: {description: "Titulo"}
+      mensagem: {description: "Detalhe"}
+      tag: {description: "id do incidente"}
+    sequence:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: "sentinela_{{ tag }}"
+      - action: logbook.log
+        data:
+          name: "Sentinela"
+          message: "[OK] {{ titulo }} - {{ mensagem }}"
+          entity_id: sensor.sentinela_status
+      - condition: state
+        entity_id: input_boolean.sentinela_ativo
+        state: "on"
+      - action: notify.mobile_app_zenfold_decorado_blue
+        data:
+          title: "✅ Blue View: {{ titulo }}"
+          message: "{{ mensagem }}"
+          data:
+            tag: "sentinela_{{ tag }}"
+            group: "sentinela_blueview"
+
+automation:
+  # ================= N3 BARRAMENTOS: ANTENA / Z2M =================
+  - id: voice_sentinela_n3_z2m_offline
+    alias: "Sentinela N3 - Antena Zigbee (Z2M) offline"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.zigbee2mqtt_bridge_connection_state
+        to: ["off", "unavailable"]
+        for: "00:02:00"
+    actions:
+      - action: script.sentinela_alerta
+        data:
+          sev: P1
+          tag: z2m_offline
+          titulo: "Antena Zigbee offline"
+          mensagem: >
+            O Zigbee2MQTT (SMHUB Nano 192.168.2.236) esta sem conexao ha 2 min.
+            Impacto: os 41 interruptores e os 33 paralelos ficam sem comando pelo app e pelos paineis (as teclas fisicas continuam funcionando).
+            Verificar: energia e rede do Nano, e o Mosquitto no HA.
+      - repeat:
+          while:
+            - condition: template
+              value_template: "{{ not is_state('binary_sensor.zigbee2mqtt_bridge_connection_state','on') }}"
+          sequence:
+            - wait_template: "{{ is_state('binary_sensor.zigbee2mqtt_bridge_connection_state','on') }}"
+              timeout: "00:30:00"
+            - if:
+                - condition: template
+                  value_template: "{{ not is_state('binary_sensor.zigbee2mqtt_bridge_connection_state','on') }}"
+              then:
+                - action: script.sentinela_alerta
+                  data:
+                    sev: P1
+                    tag: z2m_offline
+                    titulo: "Antena Zigbee AINDA offline"
+                    mensagem: "Continua fora desde {{ as_local(states.binary_sensor.zigbee2mqtt_bridge_connection_state.last_changed).strftime('%H:%M') }}."
+      - action: script.sentinela_resolvido
+        data:
+          tag: z2m_offline
+          titulo: "Antena Zigbee voltou"
+          mensagem: "Zigbee2MQTT online de novo."
+
+  - id: voice_sentinela_n3_z2m_reinicio
+    alias: "Sentinela N3 - Z2M reiniciou"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.zigbee2mqtt_bridge_connection_state
+        from: "off"
+        to: "on"
+    conditions:
+      - condition: template
+        value_template: "{{ (now() - trigger.from_state.last_changed).total_seconds() < 120 }}"
+    actions:
+      - action: script.sentinela_alerta
+        data:
+          sev: P4
+          tag: "z2m_reinicio_{{ now().strftime('%Y%m%d%H%M') }}"
+          titulo: "Zigbee2MQTT reiniciou"
+          mensagem: "Ficou {{ (now() - trigger.from_state.last_changed).total_seconds() | int }} s fora e voltou sozinho."
+
+  - id: voice_sentinela_n3_erros_antena
+    alias: "Sentinela N3 - Erros da antena"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/15"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.zigbee2mqtt_bridge_connection_state
+        state: "on"
+    actions:
+      - variables:
+          total: "{{ states('sensor.voice_sentinela_erros_da_antena_1h') | int(0) }}"
+          hist: "{{ state_attr('sensor.voice_sentinela_erros_da_antena_1h','historico') or [] }}"
+          ts: "{{ now().timestamp() | int }}"
+          ruins: >
+            {% set rec = hist | selectattr('t','gt', ts - 3600) | selectattr('n','eq','error') | list %}
+            {% set ns = namespace(o=[]) %}
+            {% for d in rec | map(attribute='d') | unique %}
+              {% set c = rec | selectattr('d','eq', d) | list | count %}
+              {% if c > 5 and d != '-' %}{% set ns.o = ns.o + [{'d': d, 'c': c}] %}{% endif %}
+            {% endfor %}{{ ns.o }}
+      - if:
+          - condition: template
+            value_template: "{{ total > 30 }}"
+        then:
+          - action: script.sentinela_alerta
+            data:
+              sev: P2
+              tag: antena_erros_rede
+              titulo: "Muitos erros na antena"
+              mensagem: >
+                {{ total }} erros na ultima hora na malha Zigbee (o normal e perto de 0).
+                Pior: {{ state_attr('sensor.voice_sentinela_erros_da_antena_1h','pior_dispositivo') }}.
+                Ultimo: {{ state_attr('sensor.voice_sentinela_erros_da_antena_1h','ultimo') }}.
+              acoes:
+                - action: SENTINELA_REINICIAR_Z2M
+                  title: "Reiniciar Z2M"
+                - action: SENTINELA_IGNORAR
+                  title: "Ignorar"
+      - repeat:
+          for_each: "{{ ruins }}"
+          sequence:
+            - action: script.sentinela_alerta
+              data:
+                sev: P3
+                tag: "antena_disp_{{ repeat.item.d }}"
+                titulo: "{{ repeat.item.d }} falhando"
+                mensagem: "{{ repeat.item.c }} erros de comando na ultima hora (sinal fraco ou rota ruim)."
+
+  # ================= N4 CAMPO =================
+  - id: voice_sentinela_n4_zigbee_indisponivel
+    alias: "Sentinela N4 - Interruptores indisponiveis"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.zigbee2mqtt_bridge_connection_state
+        state: "on"
+        for: "00:10:00"
+    actions:
+      - variables:
+          fora: >
+            {% set ns = namespace(o=[]) %}
+            {% for e in integration_entities('mqtt') | select('match','switch\\.int') %}
+              {% if is_state(e,'unavailable') and (now() - states[e].last_changed).total_seconds() > 900 %}
+                {% set dv = device_attr(device_id(e),'name') or e %}
+                {% if dv not in ns.o | map(attribute='d') | list %}{% set ns.o = ns.o + [{'d': dv, 'a': area_name(e) or 'sem area'}] %}{% endif %}
+              {% endif %}
+            {% endfor %}{{ ns.o }}
+          areas: >
+            {% set ns = namespace(o=[]) %}
+            {% for a in fora | map(attribute='a') | unique %}
+              {% set c = fora | selectattr('a','eq',a) | list | count %}
+              {% if c >= 3 %}{% set ns.o = ns.o + [{'a': a, 'c': c}] %}{% endif %}
+            {% endfor %}{{ ns.o }}
+      - repeat:
+          for_each: "{{ fora }}"
+          sequence:
+            - action: script.sentinela_alerta
+              data:
+                sev: P3
+                tag: "zb_fora_{{ repeat.item.d }}"
+                titulo: "{{ repeat.item.d }} indisponivel"
+                mensagem: "Interruptor ({{ repeat.item.a }}) sem resposta ha mais de 15 min, com a antena online. Ver energia do ponto ou sinal."
+      - repeat:
+          for_each: "{{ areas }}"
+          sequence:
+            - action: script.sentinela_alerta
+              data:
+                sev: P2
+                tag: "zb_area_{{ repeat.item.a | slugify }}"
+                titulo: "{{ repeat.item.c }} interruptores fora em {{ repeat.item.a }}"
+                mensagem: "Varios pontos do mesmo ambiente sem resposta: provavel queda de energia/disjuntor ou do roteador Zigbee da regiao."
+
+  - id: voice_sentinela_n4_soundsmart
+    alias: "Sentinela N4 - SoundSmart offline (recarrega integracao)"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: [media_player.soundsmart_9e6a, media_player.soundsmart_9e67, media_player.soundsmart_9eb8]
+        to: unavailable
+        for: "00:10:00"
+    actions:
+      - action: homeassistant.reload_config_entry
+        data:
+          entry_id: "{{ config_entry_id(trigger.entity_id) }}"
+      - delay: "00:02:00"
+      - if:
+          - condition: template
+            value_template: "{{ is_state(trigger.entity_id,'unavailable') }}"
+        then:
+          - action: script.sentinela_alerta
+            data:
+              sev: P3
+              tag: "som_{{ trigger.entity_id }}"
+              titulo: "{{ state_attr(trigger.entity_id,'friendly_name') or trigger.entity_id }} offline"
+              mensagem: "Amplificador fora da rede ha 10 min. Recarreguei a integracao e ele nao voltou: ver energia ou Wi-Fi."
+        else:
+          - action: logbook.log
+            data:
+              name: "Sentinela"
+              message: "[N1-auto] {{ trigger.entity_id }} voltou apos recarregar a integracao LinkPlay."
+
+  # ================= N5 LOGICA: PARALELOS (auto-correcao) =================
+  - id: voice_sentinela_n5_paralelos
+    alias: "Sentinela N5 - Corrigir paralelos desalinhados"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.sentinela_ativo
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.sentinela_manutencao
+        state: "off"
+      - condition: state
+        entity_id: binary_sensor.zigbee2mqtt_bridge_connection_state
+        state: "on"
+    actions:
+      - variables:
+          grupos: [{"g":"voice_social_sync_l_adega","n":"L.Adega","m":"switch.int_sl_tv_l2","f":["switch.int_esp_gourm_l2","switch.int_h_entr_l6"]},{"g":"voice_serv_sync_l_area_serv","n":"L.Area.Serv","m":"switch.int_01_area_serv","f":["switch.int_02_area_serv"]},{"g":"voice_corr_sync_l_corr_1","n":"L.Corr.1","m":"switch.int_03_corr_01_l2","f":["switch.int_01_corr_01","switch.int_02_corr_01","switch.int_01_corr_02_right","switch.int_h_entr_l1"]},{"g":"voice_corr_sync_l_corr_2","n":"L.Corr.2","m":"switch.int_01_corr_02_center","f":["switch.int_02_corr_02_l1","switch.int_03_corr_01_l4"]},{"g":"voice_corr_sync_ld_corr_2","n":"Ld.Corr.2","m":"switch.int_02_corr_02_l2","f":["switch.int_01_corr_02_left"]},{"g":"voice_social_sync_l_esp_gourm","n":"L.Esp.Gourm.","m":"switch.int_sl_tv_l1","f":["switch.int_esp_gourm_l1","switch.int_h_entr_l5"]},{"g":"voice_social_sync_l_sl_jan","n":"L.Sl.Jan.","m":"switch.int_sl_tv_l4","f":["switch.int_esp_gourm_l5","switch.int_h_entr_l8"]},{"g":"voice_social_sync_ld_sl_jan","n":"Ld.Sl.Jan","m":"switch.int_sl_tv_l3","f":["switch.int_h_entr_l7"]},{"g":"voice_social_sync_lustr_sl_jan","n":"Lustr.Sl.Jan","m":"switch.int_sl_tv_l5","f":["switch.int_esp_gourm_l6"]},{"g":"voice_social_sync_l_sl_tv","n":"L.Sl.T.v.","m":"switch.int_sl_tv_l8","f":["switch.int_esp_gourm_l7","switch.int_h_entr_l4"]},{"g":"voice_social_sync_ld_sl_tv","n":"Ld.Sl.T.v.","m":"switch.int_03_corr_01_l3","f":["switch.int_sl_tv_l7","switch.int_esp_gourm_l8","switch.int_h_entr_l3"]},{"g":"voice_social_sync_pend_sl_tv","n":"Pend.Sl.T.V.","m":"switch.int_sl_tv_l6","f":["switch.int_h_entr_l2"]},{"g":"voice_s02_sync_arand_s_2","n":"Arand.S.2","m":"switch.int_cab_dir_s_02_l1","f":["switch.int_s_02_l1","switch.int_cab_esq_s_02_l2"]},{"g":"voice_s02_sync_cab_s_2","n":"Cab.S.2","m":"switch.int_cab_dir_s_02_l4","f":["switch.int_s_02_l3","switch.int_cab_esq_s_02_l4"]},{"g":"voice_s02_sync_cort_s_2","n":"Cort.S.2","m":"switch.int_cab_dir_s_02_l3","f":["switch.int_s_02_l4","switch.int_cab_esq_s_02_l3"]},{"g":"voice_s02_sync_l_s_2","n":"L.S.2","m":"switch.int_s_02_l2","f":["switch.int_cab_esq_s_02_l1","switch.int_cab_dir_s_02_l2"]},{"g":"voice_s04_sync_arand_s_04","n":"Arand.S.04","m":"switch.int_cab_s04_l2","f":["switch.int_s_04_l1"]},{"g":"voice_s04_sync_cab_s_04","n":"Cab.S.04","m":"switch.int_cab_s04_l3","f":["switch.int_s_04_l2"]},{"g":"voice_s04_sync_cort_s_04","n":"Cort.s.04","m":"switch.int_cab_s04_l1","f":["switch.int_s_04_l3"]},{"g":"voice_s04_sync_l_s_04","n":"L.S.04","m":"switch.int_cab_s04_l4","f":["switch.int_s_04_l4"]},{"g":"voice_s05_sync_arand_s_05","n":"Arand.S.05","m":"switch.int_cab_esq_s05_center","f":["switch.int_s_05_center","switch.int_cab_dir_s_05_center"]},{"g":"voice_s05_sync_cort_s_05","n":"Cort.S.05","m":"switch.int_cab_esq_s05_left","f":["switch.int_s_05_right","switch.int_cab_dir_s_05_right"]},{"g":"voice_s05_sync_l_s_05","n":"L.S.05","m":"switch.int_s_05_left","f":["switch.int_cab_esq_s05_right","switch.int_cab_dir_s_05_left"]},{"g":"voice_s06_sync_cab_s_06","n":"Cab.S.06","m":"switch.int_cab_dir_s_06_l1","f":["switch.int_s_06_l2"]},{"g":"voice_s06_sync_cort_s_06","n":"Cort.S.06","m":"switch.int_cab_esq_s_06_l3","f":["switch.int_s_06_l1","switch.int_cab_dir_s_06_l3"]},{"g":"voice_s06_sync_l_s_06","n":"L.S.06","m":"switch.int_s_06_l3","f":["switch.int_cab_esq_s_06_l2","switch.int_cab_dir_s_06_l4"]},{"g":"voice_s06_sync_ld_roup_s_06","n":"Ld.Roup.S.06","m":"switch.int_cab_esq_s_06_l1","f":["switch.int_s_06_l4"]},{"g":"voice_sm_sync_cort_closet","n":"Cort.Closet.","m":"switch.int_cab_esq_s_m_l4","f":["switch.int_s_m_l3","switch.int_clos_s_mm_l3"]},{"g":"voice_sm_sync_l_closet","n":"L.Closet","m":"switch.int_cab_esq_s_m_l2","f":["switch.int_s_m_l2","switch.int_clos_s_mm_l4"]},{"g":"voice_sm_sync_l_s_m","n":"L.S.M.","m":"switch.int_cab_esq_s_m_l3","f":["switch.int_cab_dir_s_m_l1"]},{"g":"voice_sm_sync_ld_closet","n":"Ld.Closet","m":"switch.int_clos_s_mm_l2","f":["switch.int_s_m_l1"]},{"g":"voice_sm_sync_ld_roup_closet","n":"Ld.Roup.Closet.","m":"switch.int_s_m_l4","f":["switch.int_clos_s_mm_l1"]},{"g":"voice_sm_sync_pend_s_m","n":"Pend.S.M.(Ausente)","m":"switch.int_cab_esq_s_m_l1","f":["switch.int_cab_dir_s_m_l2"]}]
+          ts: "{{ now().timestamp() | int }}"
+          hist: "{{ state_attr('sensor.sentinela_paralelos_corrigidos_24h','historico') or [] }}"
+          sync_on: "{{ states.automation | selectattr('state','eq','on') | map(attribute='attributes.id') | list }}"
+          div: >
+            {% set ns = namespace(o=[]) %}
+            {% for g in grupos %}
+              {% set m = states(g.m) %}
+              {% if g.g in sync_on and m in ['on','off'] and (now() - states[g.m].last_changed).total_seconds() > 30 %}
+                {% set b = namespace(l=[]) %}
+                {% for f in g.f %}
+                  {% if states(f) in ['on','off'] and states(f) != m and (now() - states[f].last_changed).total_seconds() > 30 %}{% set b.l = b.l + [f] %}{% endif %}
+                {% endfor %}
+                {% if b.l %}
+                  {% set n = hist | selectattr('g','eq',g.g) | selectattr('t','gt', ts - 3600) | map(attribute='t') | unique | list | count %}
+                  {% set ns.o = ns.o + [{'g': g.g, 'nome': g.n, 'm': g.m, 'e': m, 'f': b.l, 'n': n}] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}{{ ns.o }}
+      - condition: template
+        value_template: "{{ div | count > 0 }}"
+      - variables:
+          corrigir: "{{ div | selectattr('n','lt',3) | list }}"
+          travados: "{{ div | selectattr('n','ge',3) | list }}"
+          novo_hist: >
+            {% set ns = namespace(o=[]) %}
+            {% for c in corrigir %}{% for f in c.f %}{% set ns.o = ns.o + [{'t': ts, 'h': now().strftime('%d/%m %H:%M'), 'g': c.g, 'nome': c.nome, 'f': f, 'e': c.e}] %}{% endfor %}{% endfor %}
+            {{ (ns.o + (hist | selectattr('t','gt', ts - 172800) | list))[:150] }}
+      - if:
+          - condition: template
+            value_template: "{{ corrigir | count > 0 }}"
+        then:
+          - action: mqtt.publish
+            data:
+              topic: "voice/sentinela/paralelos"
+              retain: true
+              payload: "{{ {'historico': novo_hist} | tojson }}"
+      - repeat:
+          for_each: "{{ corrigir }}"
+          sequence:
+            - action: "switch.turn_{{ repeat.item.e }}"
+              target:
+                entity_id: "{{ repeat.item.f }}"
+            - action: logbook.log
+              data:
+                name: "Sentinela"
+                message: "[N1-auto] Paralelo {{ repeat.item.nome }}: {{ repeat.item.f | join(', ') }} alinhado(s) a principal ({{ repeat.item.e }})."
+      - repeat:
+          for_each: "{{ travados }}"
+          sequence:
+            - action: script.sentinela_alerta
+              data:
+                sev: P3
+                tag: "paralelo_{{ repeat.item.g }}"
+                titulo: "Paralelo {{ repeat.item.nome }} desalinhando"
+                mensagem: "Ja corrigi 3 vezes na ultima hora e voltou a divergir ({{ repeat.item.f | join(', ') }}). Parei de corrigir: ver tecla ou sinal."
+
+  - id: voice_sentinela_n5_sync_desligada
+    alias: "Sentinela N5 - Automacao de paralelo desligada"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        hours: "/1"
+        minutes: 7
+    actions:
+      - variables:
+          grupos: [{"g":"voice_social_sync_l_adega","n":"L.Adega","m":"switch.int_sl_tv_l2","f":["switch.int_esp_gourm_l2","switch.int_h_entr_l6"]},{"g":"voice_serv_sync_l_area_serv","n":"L.Area.Serv","m":"switch.int_01_area_serv","f":["switch.int_02_area_serv"]},{"g":"voice_corr_sync_l_corr_1","n":"L.Corr.1","m":"switch.int_03_corr_01_l2","f":["switch.int_01_corr_01","switch.int_02_corr_01","switch.int_01_corr_02_right","switch.int_h_entr_l1"]},{"g":"voice_corr_sync_l_corr_2","n":"L.Corr.2","m":"switch.int_01_corr_02_center","f":["switch.int_02_corr_02_l1","switch.int_03_corr_01_l4"]},{"g":"voice_corr_sync_ld_corr_2","n":"Ld.Corr.2","m":"switch.int_02_corr_02_l2","f":["switch.int_01_corr_02_left"]},{"g":"voice_social_sync_l_esp_gourm","n":"L.Esp.Gourm.","m":"switch.int_sl_tv_l1","f":["switch.int_esp_gourm_l1","switch.int_h_entr_l5"]},{"g":"voice_social_sync_l_sl_jan","n":"L.Sl.Jan.","m":"switch.int_sl_tv_l4","f":["switch.int_esp_gourm_l5","switch.int_h_entr_l8"]},{"g":"voice_social_sync_ld_sl_jan","n":"Ld.Sl.Jan","m":"switch.int_sl_tv_l3","f":["switch.int_h_entr_l7"]},{"g":"voice_social_sync_lustr_sl_jan","n":"Lustr.Sl.Jan","m":"switch.int_sl_tv_l5","f":["switch.int_esp_gourm_l6"]},{"g":"voice_social_sync_l_sl_tv","n":"L.Sl.T.v.","m":"switch.int_sl_tv_l8","f":["switch.int_esp_gourm_l7","switch.int_h_entr_l4"]},{"g":"voice_social_sync_ld_sl_tv","n":"Ld.Sl.T.v.","m":"switch.int_03_corr_01_l3","f":["switch.int_sl_tv_l7","switch.int_esp_gourm_l8","switch.int_h_entr_l3"]},{"g":"voice_social_sync_pend_sl_tv","n":"Pend.Sl.T.V.","m":"switch.int_sl_tv_l6","f":["switch.int_h_entr_l2"]},{"g":"voice_s02_sync_arand_s_2","n":"Arand.S.2","m":"switch.int_cab_dir_s_02_l1","f":["switch.int_s_02_l1","switch.int_cab_esq_s_02_l2"]},{"g":"voice_s02_sync_cab_s_2","n":"Cab.S.2","m":"switch.int_cab_dir_s_02_l4","f":["switch.int_s_02_l3","switch.int_cab_esq_s_02_l4"]},{"g":"voice_s02_sync_cort_s_2","n":"Cort.S.2","m":"switch.int_cab_dir_s_02_l3","f":["switch.int_s_02_l4","switch.int_cab_esq_s_02_l3"]},{"g":"voice_s02_sync_l_s_2","n":"L.S.2","m":"switch.int_s_02_l2","f":["switch.int_cab_esq_s_02_l1","switch.int_cab_dir_s_02_l2"]},{"g":"voice_s04_sync_arand_s_04","n":"Arand.S.04","m":"switch.int_cab_s04_l2","f":["switch.int_s_04_l1"]},{"g":"voice_s04_sync_cab_s_04","n":"Cab.S.04","m":"switch.int_cab_s04_l3","f":["switch.int_s_04_l2"]},{"g":"voice_s04_sync_cort_s_04","n":"Cort.s.04","m":"switch.int_cab_s04_l1","f":["switch.int_s_04_l3"]},{"g":"voice_s04_sync_l_s_04","n":"L.S.04","m":"switch.int_cab_s04_l4","f":["switch.int_s_04_l4"]},{"g":"voice_s05_sync_arand_s_05","n":"Arand.S.05","m":"switch.int_cab_esq_s05_center","f":["switch.int_s_05_center","switch.int_cab_dir_s_05_center"]},{"g":"voice_s05_sync_cort_s_05","n":"Cort.S.05","m":"switch.int_cab_esq_s05_left","f":["switch.int_s_05_right","switch.int_cab_dir_s_05_right"]},{"g":"voice_s05_sync_l_s_05","n":"L.S.05","m":"switch.int_s_05_left","f":["switch.int_cab_esq_s05_right","switch.int_cab_dir_s_05_left"]},{"g":"voice_s06_sync_cab_s_06","n":"Cab.S.06","m":"switch.int_cab_dir_s_06_l1","f":["switch.int_s_06_l2"]},{"g":"voice_s06_sync_cort_s_06","n":"Cort.S.06","m":"switch.int_cab_esq_s_06_l3","f":["switch.int_s_06_l1","switch.int_cab_dir_s_06_l3"]},{"g":"voice_s06_sync_l_s_06","n":"L.S.06","m":"switch.int_s_06_l3","f":["switch.int_cab_esq_s_06_l2","switch.int_cab_dir_s_06_l4"]},{"g":"voice_s06_sync_ld_roup_s_06","n":"Ld.Roup.S.06","m":"switch.int_cab_esq_s_06_l1","f":["switch.int_s_06_l4"]},{"g":"voice_sm_sync_cort_closet","n":"Cort.Closet.","m":"switch.int_cab_esq_s_m_l4","f":["switch.int_s_m_l3","switch.int_clos_s_mm_l3"]},{"g":"voice_sm_sync_l_closet","n":"L.Closet","m":"switch.int_cab_esq_s_m_l2","f":["switch.int_s_m_l2","switch.int_clos_s_mm_l4"]},{"g":"voice_sm_sync_l_s_m","n":"L.S.M.","m":"switch.int_cab_esq_s_m_l3","f":["switch.int_cab_dir_s_m_l1"]},{"g":"voice_sm_sync_ld_closet","n":"Ld.Closet","m":"switch.int_clos_s_mm_l2","f":["switch.int_s_m_l1"]},{"g":"voice_sm_sync_ld_roup_closet","n":"Ld.Roup.Closet.","m":"switch.int_s_m_l4","f":["switch.int_clos_s_mm_l1"]},{"g":"voice_sm_sync_pend_s_m","n":"Pend.S.M.(Ausente)","m":"switch.int_cab_esq_s_m_l1","f":["switch.int_cab_dir_s_m_l2"]}]
+          desligadas: >
+            {% set ns = namespace(o=[]) %}
+            {% for g in grupos %}{% set a = states.automation | selectattr('attributes.id','eq',g.g) | list %}
+              {% if a and a[0].state != 'on' %}{% set ns.o = ns.o + [g.n] %}{% endif %}{% endfor %}{{ ns.o }}
+      - condition: template
+        value_template: "{{ desligadas | count > 0 }}"
+      - action: script.sentinela_alerta
+        data:
+          sev: P3
+          tag: paralelos_off
+          titulo: "{{ desligadas | count }} paralelo(s) desligado(s)"
+          mensagem: "Automacao de sincronismo desligada: {{ desligadas | join(', ') }}."
+
+  # ================= N2 SERVIDOR =================
+  - id: voice_sentinela_n2_servidor
+    alias: "Sentinela N2 - Saude do servidor"
+    mode: queued
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.system_monitor_utilizacao_do_disco
+        above: 80
+        id: disco80
+      - trigger: numeric_state
+        entity_id: sensor.system_monitor_utilizacao_do_disco
+        above: 95
+        id: disco95
+      - trigger: numeric_state
+        entity_id: sensor.system_monitor_uso_de_memoria_2
+        above: 90
+        for: "00:15:00"
+        id: memoria
+      - trigger: numeric_state
+        entity_id: sensor.system_monitor_temperatura_do_processador
+        above: 85
+        for: "00:10:00"
+        id: temperatura
+    actions:
+      - action: script.sentinela_alerta
+        data:
+          sev: "{{ {'disco95':'P1','disco80':'P2','memoria':'P2','temperatura':'P2'}[trigger.id] }}"
+          tag: "srv_{{ trigger.id }}"
+          titulo: >
+            {{ {'disco95':'Disco quase cheio','disco80':'Disco acima de 80%','memoria':'Memoria alta','temperatura':'Processador quente'}[trigger.id] }}
+          mensagem: "{{ trigger.to_state.name }}: {{ trigger.to_state.state }}{{ trigger.to_state.attributes.unit_of_measurement | default('') }}."
+
+  - id: voice_sentinela_n2_backup
+    alias: "Sentinela N2 - Backup atrasado (faz backup extra)"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: 23
+    conditions:
+      - condition: template
+        value_template: >
+          {% set b = as_datetime(states('sensor.backup_last_successful_automatic_backup')) %}
+          {{ b is none or (now() - b).total_seconds() > 26*3600 }}
+      - condition: state
+        entity_id: sensor.backup_backup_manager_state
+        state: idle
+    actions:
+      - action: backup.create_automatic
+      - action: script.sentinela_alerta
+        data:
+          sev: P2
+          tag: backup_atrasado
+          titulo: "Backup atrasado"
+          mensagem: "Ultimo backup automatico: {{ states('sensor.backup_last_successful_automatic_backup') }}. Disparei um backup extra agora."
+
+  - id: voice_sentinela_n2_ha_iniciou
+    alias: "Sentinela N2 - HA reiniciou"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - delay: "00:01:00"
+      - action: script.sentinela_alerta
+        data:
+          sev: P4
+          tag: "ha_start_{{ now().strftime('%Y%m%d%H%M') }}"
+          titulo: "Home Assistant reiniciou"
+          mensagem: "Iniciado as {{ now().strftime('%H:%M') }}."
+
+  # ================= N6 PAINEIS =================
+  - id: voice_sentinela_n6_paineis
+    alias: "Sentinela N6 - Paineis sem comunicacao ou bateria"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: 41
+    actions:
+      - variables:
+          paineis:
+            - {n: "Painel Living", b: sensor.painel_living_battery_level}
+            - {n: "Painel Suite Master", b: sensor.panel_s_m_battery_level}
+          ruins: >
+            {% set ns = namespace(o=[]) %}
+            {% for p in paineis %}
+              {% set s = states[p.b] %}
+              {% if s is none or s.state in ['unavailable','unknown'] %}{% set ns.o = ns.o + [{'n': p.n, 'm': 'sem dados'}] %}
+              {% elif (now() - s.last_updated).total_seconds() > 3*3600 %}{% set ns.o = ns.o + [{'n': p.n, 'm': 'sem comunicar ha ' ~ ((now() - s.last_updated).total_seconds() / 3600) | round(0) | int ~ ' h'}] %}
+              {% elif s.state | int(100) < 20 %}{% set ns.o = ns.o + [{'n': p.n, 'm': 'bateria em ' ~ s.state ~ '%'}] %}
+              {% endif %}
+            {% endfor %}{{ ns.o }}
+      - repeat:
+          for_each: "{{ ruins }}"
+          sequence:
+            - action: script.sentinela_alerta
+              data:
+                sev: P3
+                tag: "painel_{{ repeat.item.n | slugify }}"
+                titulo: "{{ repeat.item.n }}"
+                mensagem: "{{ repeat.item.n }}: {{ repeat.item.m }}."
+
+  # ================= SEGURANCA =================
+  - id: voice_sentinela_seg_login
+    alias: "Sentinela SEG - Login falho ou novo usuario"
+    mode: queued
+    triggers:
+      - trigger: persistent_notification
+        notification_id: http-login
+        update_type: [added, updated]
+        id: login
+      - trigger: event
+        event_type: user_added
+        id: user
+    actions:
+      - action: script.sentinela_alerta
+        data:
+          sev: P2
+          tag: "seg_{{ trigger.id }}_{{ now().strftime('%Y%m%d%H%M') }}"
+          titulo: "{{ 'Novo usuario criado no HA' if trigger.id == 'user' else 'Tentativa de login falha' }}"
+          mensagem: >
+            {{ ('Usuario: ' ~ trigger.event.data.user_id) if trigger.id == 'user' else trigger.notification.message }}
+
+  # ================= NIVEL 2: BOTOES DO PUSH =================
+  - id: voice_sentinela_acoes_push
+    alias: "Sentinela - Botoes do push (Nivel 2)"
+    mode: queued
+    triggers:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: SENTINELA_REINICIAR_Z2M}
+        id: z2m
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: SENTINELA_IGNORAR}
+        id: ignorar
+    actions:
+      - if:
+          - condition: trigger
+            id: z2m
+        then:
+          - action: button.press
+            target: {entity_id: button.zigbee2mqtt_bridge_restart}
+      - action: logbook.log
+        data:
+          name: "Sentinela"
+          message: "[N2] Botao {{ trigger.event.data.action }} acionado pelo celular."
+
+  # ================= RESUMOS =================
+  - id: voice_sentinela_resumo
+    alias: "Sentinela - Resumo (4h) e relatorio diario 08:00"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "08:00:00"
+        id: diario
+      - trigger: time
+        at: ["12:00:00", "16:00:00", "20:00:00"]
+        id: resumo
+    conditions:
+      - condition: state
+        entity_id: input_boolean.sentinela_ativo
+        state: "on"
+    actions:
+      - variables:
+          fila: "{{ state_attr('sensor.sentinela_eventos_pendentes','pendentes') or [] }}"
+          sel: "{{ fila if trigger.id == 'diario' else (fila | selectattr('s','eq','P3') | list) }}"
+          linhas: >
+            {% set ns = namespace(o=[]) %}{% for e in sel %}{% set ns.o = ns.o + [e.h ~ ' ' ~ e.s ~ ' ' ~ e.ti] %}{% endfor %}{{ ns.o }}
+      - condition: template
+        value_template: "{{ trigger.id == 'diario' or sel | count > 0 }}"
+      - action: notify.mobile_app_zenfold_decorado_blue
+        data:
+          title: "{{ '📋 Blue View: relatorio diario' if trigger.id == 'diario' else '🟡 Blue View: ' ~ (sel | count) ~ ' ponto(s) de atencao' }}"
+          message: >
+            {% if trigger.id == 'diario' -%}
+            Status: {{ states('sensor.sentinela_status') }} | Antena: {{ state_attr('sensor.sentinela_status','n3_antena') }}, {{ state_attr('sensor.voice_sentinela_erros_da_antena_1h','erros_hoje') or 0 }} erros hoje
+            Interruptores fora: {{ state_attr('sensor.sentinela_status','n4_indisponiveis') }} | Paralelos corrigidos 24h: {{ states('sensor.sentinela_paralelos_corrigidos_24h') }}
+            Disco: {{ states('sensor.system_monitor_utilizacao_do_disco') }}% | Memoria: {{ states('sensor.system_monitor_uso_de_memoria_2') }}% | Ultimo backup: {{ as_timestamp(states('sensor.backup_last_successful_automatic_backup'), 0) | timestamp_custom('%d/%m %H:%M') }}
+            Atualizacoes pendentes: {{ states.update | selectattr('state','eq','on') | list | count }}
+            {% endif -%}
+            {{ linhas | join('\n') if linhas else 'Sem eventos pendentes.' }}
+          data:
+            tag: "sentinela_resumo"
+            group: "sentinela_blueview"
+      - action: mqtt.publish
+        data:
+          topic: "voice/sentinela/eventos"
+          retain: true
+          payload: >
+            {{ {'pendentes': ([] if trigger.id == 'diario' else (fila | rejectattr('s','eq','P3') | list))} | tojson }}
+
+  - id: voice_sentinela_manutencao_auto_off
+    alias: "Sentinela - Desliga modo manutencao apos 4h"
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.sentinela_manutencao
+        to: "on"
+        for: "04:00:00"
+    actions:
+      - action: input_boolean.turn_off
+        target: {entity_id: input_boolean.sentinela_manutencao}
+
+# ================= PENDENTE: N0/N1 REDE (UniFi) =================
+# Quando a integracao UniFi Network estiver ativa:
+#  - WAN caida > 2 min (P1); gateway, AP ou switch offline > 2 min (P2)
+#  - cliente desconhecido na rede (P3); porta PoE travada -> ciclar (Nivel 1, 1x/h)
+#  - correlacao: se N1 cair, silenciar N3/N4 dependentes
+# ================= PENDENTE: VIGIA DO VIGIA (HASSIO) =================
+#  - rest_command para o webhook do HASSIO a cada 5 min (heartbeat)
+#  - o HASSIO alerta se ficar 10 min sem sinal

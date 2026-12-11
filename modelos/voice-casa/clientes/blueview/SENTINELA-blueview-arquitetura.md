@@ -67,11 +67,11 @@ DETECTAR → CONFIRMAR → CORRELACIONAR → CLASSIFICAR → AGIR → AVISAR →
 - Recarregar uma integração com erro (LinkPlay, Music Assistant, UniFi).
 - Ciclar a porta PoE de AP/switch travado (UniFi): no máximo 1 vez por hora por porta. *Depende do usuário UniFi com Site Admin.*
 - Backup extra se o último tiver mais de 26 h.
+- **Re-sincronizar paralelo divergente** (aprovado pelo Fernando em 11/12): a principal manda, e as V. são alinhadas a ela. No máximo 3 vezes por grupo por hora; se continuar divergindo, vira alerta P3.
 
 **Nível 2: só com OK do Fernando (o Sentinela pergunta pelo push com botão)**
 - Reiniciar o Home Assistant.
 - Reiniciar o Nano (SMHUB OS) ou o roteador.
-- Re-sincronizar paralelo divergente. Isso acende ou apaga luz de verdade.
 - Qualquer coisa que acione luz, ar, som, flap ou cortina.
 
 **Nunca**
@@ -86,7 +86,9 @@ DETECTAR → CONFIRMAR → CORRELACIONAR → CLASSIFICAR → AGIR → AVISAR →
 | N1 | gateway, APs, switches online; portas PoE; cliente desconhecido entrando | UniFi | offline > 2 min |
 | N2 | CPU, RAM, disco, temperatura, uptime, backup, config check, updates | System Monitor + Supervisor | disco 80/95%, backup 26 h |
 | N2 | heartbeat do próprio HA | **vigia externo** (item 7) | sem batida por 10 min |
-| N3 | `zigbee2mqtt/bridge/state`, saúde do Z2M, Mosquitto | MQTT (usuário `sentinela` só leitura) | offline > 1 min |
+| N3 | `zigbee2mqtt/bridge/state`, saúde do Z2M (`bridge/health`: uptime, memória, fila MQTT), Mosquitto | MQTT (usuário `sentinela` só leitura) | offline > 1 min; uptime zerado = reinício inesperado |
+| N3 | **erros da antena** (`bridge/logging` nível error/warning: Timeout, MAC_NO_ACK, Delivery failed, No route): contados por dispositivo e por hora | MQTT | > 5 erros/h no mesmo dispositivo = P3; > 30 erros/h na rede = P2 |
+| N3 | dispositivo "tagarela" (mensagens/min acima do normal) | MQTT | > 10 msg/min sustentado = P4 com sugestão de reduzir relato |
 | N4 | disponibilidade de cada interruptor; LQI (sensores a habilitar); SoundSmart online | Z2M / LinkPlay | > 15 min |
 | N5 | 33 paralelos: principal ≠ V. por > 30 s; automações de sync desligadas | HA | qualquer |
 | N6 | painéis Fully Kiosk online, tela travada | Fully Kiosk (a integrar) | > 10 min |
@@ -109,14 +111,15 @@ Uma aba "Sentinela", só para a VOICE e oculta para o cliente:
 ## 9. Como será construído no HA
 - `packages/voice_sentinela.yaml`: sensores de saúde por camada (template), grupos de dependência, automações de detecção, correlação e ação, e contadores de tentativas.
 - `input_boolean.sentinela_manutencao`: silencia tudo durante visitas técnicas.
-- Notificação: app HA da VOICE (push com botões "Autorizar / Ignorar"). *Canal a confirmar.*
+- Notificação: push no app HA do celular **Zenfold_Decorado_Blue** (`notify.mobile_app_zenfold_decorado_blue`), com botões "Autorizar / Ignorar". Definido pelo Fernando em 11/12.
 - Registro: logbook + arquivo diário + relatório 08:00.
 
 ## 10. Pré-requisitos e pendências
 1. UniFi: lista de equipamentos + usuário local `homeassistant` + integração UniFi Network (Fernando).
 2. MQTT: usuário `sentinela` só leitura + ACL no Mosquitto.
+2b. Vigia externo: HASSIO (aprovado pelo Fernando em 11/12; a confirmar se é o 192.168.100.229). Melhorar depois para ficar fora da rede local.
 3. Habilitar os sensores de `linkquality` / `last_seen` do Z2M no HA.
 4. Integrar os painéis Fully Kiosk.
-5. Definir o canal de push e quem recebe.
+5. ~~Canal de push~~: Zenfold_Decorado_Blue (definido).
 6. Definir o ponto externo do heartbeat.
 7. Validar com o Fernando a lista Nível 1 / Nível 2.
