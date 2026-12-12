@@ -1,0 +1,52 @@
+{
+ "type": "custom:voice-vitrine-card",
+ "images": [
+  "/local/voice-casa/fundos/r06/sala_tv.jpg?v=3",
+  "/local/voice-casa/fundos/r06/gourmet.jpg?v=3",
+  "/local/voice-casa/fundos/r06/suite_master.jpg?v=3",
+  "/local/voice-casa/fundos/r06/sala_jantar.jpg?v=3",
+  "/local/voice-casa/fundos/r06/escritorio.jpg?v=3",
+  "/local/voice-casa/fundos/r06/suite06.jpg?v=3"
+ ],
+ "interval": 9,
+ "rooms": 13,
+ "kicker": "Automação residencial",
+ "headline": "Este apartamento<br><em>responde a você.</em>",
+ "lead": "Luz, clima, som e cortinas comandados por painéis touch, pelo celular ou pelas teclas. Tudo integrado, monitorado 24 horas e pensado para o dia a dia.",
+ "features": [
+  {
+   "icon": "mdi:gesture-tap-button",
+   "name": "Teclas touch inteligentes"
+  },
+  {
+   "icon": "mdi:tablet-dashboard",
+   "name": "Painéis touch nas paredes"
+  },
+  {
+   "icon": "mdi:snowflake",
+   "name": "Ar-condicionado no painel e no celular"
+  },
+  {
+   "icon": "mdi:speaker-wireless",
+   "name": "Som multiroom com Spotify"
+  },
+  {
+   "icon": "mdi:cellphone-link",
+   "name": "Controle de qualquer lugar"
+  },
+  {
+   "icon": "mdi:shield-check",
+   "name": "Monitoramento automático 24h"
+  }
+ ],
+ "cta": {
+  "label": "Conheça os ambientes",
+  "path": "/voice-casa/casa"
+ },
+ "partner": "Decorado Blue View · FG Empreendimentos",
+ "contact": {
+  "whatsapp": "",
+  "instagram": "",
+  "site": ""
+ }
+}
