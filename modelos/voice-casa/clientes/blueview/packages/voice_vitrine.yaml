@@ -1,0 +1,140 @@
+# =====================================================================
+# VOICE VITRINE - demonstracoes ao vivo do decorado Blue View - v1.0 (12/12/2026)
+# Usado pela dashboard "VOICE" (/voice-vitrine). Nao altera nada existente.
+# Cada demo: fotografa o estado atual (scene.create), executa, e volta ao
+# estado anterior sozinha apos "vitrine_minutos" (ou no botao Encerrar).
+# Toca so luzes da area social e o som da Sala de TV. NUNCA ar, flaps, suites.
+# =====================================================================
+
+input_text:
+  vitrine_demo_ativa:
+    name: "Vitrine - Demo ativa"
+    max: 40
+  vitrine_musica:
+    name: "Vitrine - Musica da demo (URI no Music Assistant)"
+    max: 255
+
+input_number:
+  vitrine_minutos:
+    name: "Vitrine - Duracao da demo (min)"
+    min: 1
+    max: 15
+    step: 1
+    initial: 4
+    mode: box
+
+script:
+  vitrine_demo:
+    alias: "Vitrine - Demonstracao"
+    mode: restart
+    fields:
+      cena: {description: "receber, cinema, boa_noite, musica"}
+    sequence:
+      - variables:
+          luzes:
+            - switch.int_03_corr_01_l2      # L.Corr.1
+            - switch.int_01_corr_02_center  # L.Corr.2
+            - switch.int_02_corr_02_l2      # Ld.Corr.2
+            - switch.int_sl_tv_l8           # L.Sl.T.v.
+            - switch.int_sl_tv_l6           # Pend.Sl.T.V.
+            - switch.int_03_corr_01_l3      # Ld.Sl.T.v.
+            - switch.int_sl_tv_l4           # L.Sl.Jan.
+            - switch.int_sl_tv_l5           # Lustr.Sl.Jan
+            - switch.int_sl_tv_l3           # Ld.Sl.Jan
+            - switch.int_sl_tv_l1           # L.Esp.Gourm.
+            - switch.int_sl_tv_l2           # L.Adega
+          som: media_player.soundsmart_9e6a_2
+      # fotografa o estado so na primeira demo da sequencia
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.vitrine_demo_ativa') in ['', 'unknown'] }}"
+        then:
+          - action: scene.create
+            data:
+              scene_id: vitrine_antes
+              snapshot_entities: "{{ luzes }}"
+      - action: input_text.set_value
+        target: {entity_id: input_text.vitrine_demo_ativa}
+        data: {value: "{{ cena }}"}
+      - choose:
+          - conditions: "{{ cena == 'receber' }}"
+            sequence:
+              - repeat:
+                  for_each: "{{ luzes }}"
+                  sequence:
+                    - action: switch.turn_on
+                      target: {entity_id: "{{ repeat.item }}"}
+                    - delay: {milliseconds: 600}
+          - conditions: "{{ cena == 'cinema' }}"
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: [switch.int_sl_tv_l8, switch.int_sl_tv_l6, switch.int_sl_tv_l4, switch.int_sl_tv_l5, switch.int_sl_tv_l1, switch.int_sl_tv_l2, switch.int_03_corr_01_l2, switch.int_01_corr_02_center]
+              - delay: {milliseconds: 1200}
+              - action: switch.turn_on
+                target: {entity_id: [switch.int_03_corr_01_l3, switch.int_sl_tv_l3, switch.int_02_corr_02_l2]}
+          - conditions: "{{ cena == 'boa_noite' }}"
+            sequence:
+              - repeat:
+                  for_each: "{{ luzes | reverse | list }}"
+                  sequence:
+                    - action: switch.turn_off
+                      target: {entity_id: "{{ repeat.item }}"}
+                    - delay: {milliseconds: 800}
+          - conditions: "{{ cena == 'musica' }}"
+            sequence:
+              - action: switch.turn_on
+                target: {entity_id: [switch.int_03_corr_01_l3, switch.int_sl_tv_l3, switch.int_sl_tv_l6]}
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.vitrine_musica') | length > 5 }}"
+                then:
+                  - action: media_player.volume_set
+                    continue_on_error: true
+                    target: {entity_id: "{{ som }}"}
+                    data: {volume_level: 0.18}
+                  - action: music_assistant.play_media
+                    continue_on_error: true
+                    target: {entity_id: "{{ som }}"}
+                    data:
+                      media_id: "{{ states('input_text.vitrine_musica') }}"
+                      enqueue: replace
+      - delay:
+          minutes: "{{ states('input_number.vitrine_minutos') | int(4) }}"
+      - action: script.turn_on
+        target: {entity_id: script.vitrine_encerrar}
+
+  vitrine_encerrar:
+    alias: "Vitrine - Encerrar demonstracao"
+    mode: single
+    sequence:
+      - action: script.turn_off
+        target: {entity_id: script.vitrine_demo}
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.vitrine_demo_ativa') not in ['', 'unknown'] and states('scene.vitrine_antes') not in ['unknown','unavailable'] }}"
+        then:
+          - action: scene.turn_on
+            target: {entity_id: scene.vitrine_antes}
+      - if:
+          - condition: template
+            value_template: "{{ states('input_text.vitrine_demo_ativa') == 'musica' }}"
+        then:
+          - action: media_player.media_pause
+            continue_on_error: true
+            target: {entity_id: media_player.soundsmart_9e6a_2}
+      - action: input_text.set_value
+        target: {entity_id: input_text.vitrine_demo_ativa}
+        data: {value: ""}
+
+automation:
+  - id: voice_vitrine_limpa_no_inicio
+    alias: "Vitrine - Limpa demo pendente ao iniciar o HA"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: input_text.set_value
+        target: {entity_id: input_text.vitrine_demo_ativa}
+        data: {value: ""}

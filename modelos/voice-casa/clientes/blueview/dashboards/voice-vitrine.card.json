@@ -39,14 +39,442 @@
    "name": "Monitoramento automático 24h"
   }
  ],
- "cta": {
-  "label": "Conheça os ambientes",
-  "path": "/voice-casa/casa"
- },
  "partner": "Decorado Blue View · FG Empreendimentos",
  "contact": {
   "whatsapp": "",
   "instagram": "",
   "site": ""
- }
+ },
+ "home_timeout": 90,
+ "rooms_tour": [
+  {
+   "id": "sala_tv",
+   "name": "Sala de TV",
+   "climate": "climate.ar_sala_tv",
+   "lights": [
+    {
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_sl_tv_l8"
+    },
+    {
+     "name": "Pendente",
+     "icon": "mdi:ceiling-light-multiple-outline",
+     "entity": "switch.int_sl_tv_l6"
+    },
+    {
+     "name": "LED",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_03_corr_01_l3"
+    }
+   ]
+  },
+  {
+   "id": "sala_jantar",
+   "name": "Sala de Jantar",
+   "climate": "climate.ar_sala_jantar",
+   "lights": [
+    {
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_sl_tv_l4"
+    },
+    {
+     "name": "LED",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_sl_tv_l3"
+    },
+    {
+     "name": "Lustre",
+     "icon": "mdi:chandelier",
+     "entity": "switch.int_sl_tv_l5"
+    }
+   ]
+  },
+  {
+   "id": "gourmet",
+   "name": "Espaço Gourmet",
+   "climate": "climate.ar_espaco_gourmet",
+   "lights": [
+    {
+     "group": "Gourmet",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_sl_tv_l1"
+    },
+    {
+     "group": "Adega",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_sl_tv_l2"
+    },
+    {
+     "group": "Adega",
+     "name": "Arandela",
+     "icon": "mdi:wall-sconce-round-outline",
+     "entity": "switch.int_esp_gourm_l3"
+    },
+    {
+     "group": "Adega",
+     "name": "LED",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_esp_gourm_l4"
+    }
+   ]
+  },
+  {
+   "id": "lavabo",
+   "name": "Lavabo",
+   "lights": [
+    {
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_lavab_l1"
+    },
+    {
+     "name": "Arandela",
+     "icon": "mdi:wall-sconce-round-outline",
+     "entity": "switch.int_lavab_l2"
+    }
+   ]
+  },
+  {
+   "id": "escritorio",
+   "name": "Escritório",
+   "lights": [
+    {
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_escr_left"
+    },
+    {
+     "name": "Nicho",
+     "icon": "mdi:wall-sconce-flat-outline",
+     "entity": "switch.int_escr_center"
+    },
+    {
+     "name": "Cortineiro",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_escr_right"
+    }
+   ]
+  },
+  {
+   "id": "corredor",
+   "name": "Corredor",
+   "lights": [
+    {
+     "name": "Luz 1",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_03_corr_01_l2"
+    },
+    {
+     "name": "Luz 2",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_01_corr_02_center"
+    },
+    {
+     "name": "LED 2",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_02_corr_02_l2"
+    }
+   ]
+  },
+  {
+   "id": "suite_master",
+   "name": "Suíte Master",
+   "climate": "climate.ar_suite_master",
+   "lights": [
+    {
+     "group": "Suíte",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_cab_esq_s_m_l3"
+    },
+    {
+     "group": "Suíte",
+     "name": "Cortineiro",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_cab_dir_s_m_l4"
+    },
+    {
+     "group": "Closet",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_cab_esq_s_m_l2"
+    },
+    {
+     "group": "Closet",
+     "name": "LED",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_clos_s_mm_l2"
+    },
+    {
+     "group": "Closet",
+     "name": "Cortineiro",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_cab_esq_s_m_l4"
+    },
+    {
+     "group": "Closet",
+     "name": "LED Roupeiro",
+     "icon": "mdi:wardrobe-outline",
+     "entity": "switch.int_s_m_l4"
+    }
+   ]
+  },
+  {
+   "id": "suite02",
+   "name": "Suíte 02",
+   "lights": [
+    {
+     "group": "Suíte",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_s_02_l2"
+    },
+    {
+     "group": "Suíte",
+     "name": "Cabeceira",
+     "icon": "mdi:wall-sconce-flat-outline",
+     "entity": "switch.int_cab_dir_s_02_l4"
+    },
+    {
+     "group": "Suíte",
+     "name": "Arandela",
+     "icon": "mdi:wall-sconce-round-outline",
+     "entity": "switch.int_cab_dir_s_02_l1"
+    },
+    {
+     "group": "Suíte",
+     "name": "Cortineiro",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_cab_dir_s_02_l3"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_banh_02_left"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Espelho",
+     "icon": "mdi:mirror-rectangle",
+     "entity": "switch.int_banh_02_center"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Box",
+     "icon": "mdi:shower-head",
+     "entity": "switch.int_banh_02_right"
+    }
+   ]
+  },
+  {
+   "id": "suite04",
+   "name": "Suíte 04",
+   "lights": [
+    {
+     "group": "Suíte",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_cab_s04_l4"
+    },
+    {
+     "group": "Suíte",
+     "name": "Cabeceira",
+     "icon": "mdi:wall-sconce-flat-outline",
+     "entity": "switch.int_cab_s04_l3"
+    },
+    {
+     "group": "Suíte",
+     "name": "Arandela",
+     "icon": "mdi:wall-sconce-round-outline",
+     "entity": "switch.int_cab_s04_l2"
+    },
+    {
+     "group": "Suíte",
+     "name": "Cortineiro",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_cab_s04_l1"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_banh_s04_l1"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Box",
+     "icon": "mdi:shower-head",
+     "entity": "switch.int_banh_s04_l2"
+    }
+   ]
+  },
+  {
+   "id": "suite05",
+   "name": "Suíte 05",
+   "lights": [
+    {
+     "group": "Suíte",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_s_05_left"
+    },
+    {
+     "group": "Suíte",
+     "name": "Arandela",
+     "icon": "mdi:wall-sconce-round-outline",
+     "entity": "switch.int_cab_esq_s05_center"
+    },
+    {
+     "group": "Suíte",
+     "name": "Cortineiro",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_cab_esq_s05_left"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_banh_s_05_left"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Espelho",
+     "icon": "mdi:mirror-rectangle",
+     "entity": "switch.int_banh_s_05_center"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Box",
+     "icon": "mdi:shower-head",
+     "entity": "switch.int_banh_s_05_right"
+    }
+   ]
+  },
+  {
+   "id": "suite06",
+   "name": "Suíte 06",
+   "climate": "climate.ar_suite_06",
+   "lights": [
+    {
+     "group": "Suíte",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_s_06_l3"
+    },
+    {
+     "group": "Suíte",
+     "name": "Cabeceira",
+     "icon": "mdi:wall-sconce-flat-outline",
+     "entity": "switch.int_cab_dir_s_06_l1"
+    },
+    {
+     "group": "Suíte",
+     "name": "Arandela",
+     "icon": "mdi:wall-sconce-round-outline",
+     "entity": "switch.int_cab_esq_s_06_l4"
+    },
+    {
+     "group": "Suíte",
+     "name": "Cortineiro",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_cab_esq_s_06_l3"
+    },
+    {
+     "group": "Suíte",
+     "name": "Pendente",
+     "icon": "mdi:ceiling-light-multiple-outline",
+     "entity": "switch.int_cab_dir_s_06_l2"
+    },
+    {
+     "group": "Suíte",
+     "name": "Roupeiro",
+     "icon": "mdi:wardrobe-outline",
+     "entity": "switch.int_cab_esq_s_06_l1"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_banh_s_06_l1"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Box",
+     "icon": "mdi:shower-head",
+     "entity": "switch.int_banh_s_06_l2"
+    }
+   ]
+  },
+  {
+   "id": "loucaria",
+   "name": "Louçaria",
+   "lights": [
+    {
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_loucar_l1"
+    },
+    {
+     "name": "LED",
+     "icon": "mdi:led-strip-variant",
+     "entity": "switch.int_loucar_l2"
+    }
+   ]
+  },
+  {
+   "id": "area_servico",
+   "name": "Área de Serviço",
+   "lights": [
+    {
+     "group": "Área de Serviço",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_01_area_serv"
+    },
+    {
+     "group": "Banheiro",
+     "name": "Luz",
+     "icon": "mdi:ceiling-light-outline",
+     "entity": "switch.int_banh_area_serv"
+    }
+   ]
+  }
+ ],
+ "architects": [
+  {
+   "icon": "mdi:lightbulb-group-outline",
+   "name": "Junto com o luminotécnico",
+   "text": "Circuitos, cenas e LEDs pensados a partir do projeto de iluminação de cada ambiente."
+  },
+  {
+   "icon": "mdi:gesture-tap-button",
+   "name": "Teclas e painéis de design",
+   "text": "Acabamentos que conversam com a marcenaria e os revestimentos, sem poluir a parede."
+  },
+  {
+   "icon": "mdi:tools",
+   "name": "Sem obra extra",
+   "text": "Automação sem fio sobre a elétrica convencional, com instalação limpa e rápida."
+  },
+  {
+   "icon": "mdi:account-heart-outline",
+   "name": "Personalizado ao morador",
+   "text": "Cenas, horários e rotinas ajustados ao jeito de viver de cada cliente."
+  },
+  {
+   "icon": "mdi:shield-check-outline",
+   "name": "Monitoramento 24h",
+   "text": "O sistema se vigia sozinho e avisa a VOICE antes do cliente perceber qualquer falha."
+  },
+  {
+   "icon": "mdi:handshake-outline",
+   "name": "Parceria com o escritório",
+   "text": "Acompanhamos o arquiteto da concepção à entrega, com suporte depois da obra."
+  }
+ ]
 }
