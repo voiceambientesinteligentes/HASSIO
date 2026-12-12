@@ -1,5 +1,5 @@
 # =====================================================================
-# VOICE SENTINELA - Blue View - v1.0 (11/12/2026)
+# VOICE SENTINELA - Blue View - v1.1 (12/12/2026) + Livro de incidentes
 # Arquitetura: modelos/voice-casa/clientes/blueview/SENTINELA-blueview-arquitetura.md
 # Camadas: N0 Base | N1 Rede (UniFi - PENDENTE) | N2 Servidor | N3 Barramentos
 #          N4 Campo | N5 Logica (paralelos) | N6 Paineis | SEG Seguranca
@@ -15,6 +15,15 @@ input_boolean:
   sentinela_manutencao:
     name: "Sentinela - Modo manutencao"
     icon: mdi:wrench-clock
+
+input_number:
+  sentinela_livro_linhas_hoje:
+    name: "Sentinela - Linhas do livro hoje"
+    min: 0
+    max: 1000
+    step: 1
+    mode: box
+    icon: mdi:book-open-variant
 
 mqtt:
   sensor:
@@ -68,6 +77,8 @@ script:
       mensagem: {description: "Causa, impacto, o que foi feito, proximo passo"}
       tag: {description: "id do incidente"}
       acoes: {description: "lista de botoes (opcional)"}
+      disp: {description: "dispositivo (opcional)"}
+      amb: {description: "ambiente (opcional)"}
     sequence:
       - condition: state
         entity_id: input_boolean.sentinela_ativo
@@ -77,6 +88,19 @@ script:
       - condition: template
         value_template: >
           {{ sev in ['P1','P2'] or tag not in ((state_attr('sensor.sentinela_eventos_pendentes','pendentes') or []) | map(attribute='tag') | list) }}
+      - action: script.turn_on
+        continue_on_error: true
+        target: {entity_id: script.sentinela_livro}
+        data:
+          variables:
+            camada: >-
+              {% set p = tag.split('_')[0] %}{{ {'z2m':'N3','antena':'N3','zb':'N4','som':'N4','paralelo':'N5','paralelos':'N5','srv':'N2','backup':'N2','ha':'N2','painel':'N6','seg':'SEG','teste':'TESTE'}.get(p, 'OUTRO') }}
+            sev: "{{ sev }}"
+            tipo: alerta
+            amb: "{{ amb | default('') }}"
+            disp: "{{ disp | default('') }}"
+            evento: "{{ titulo }}"
+            det: "{{ mensagem }}"
       - action: logbook.log
         data:
           name: "Sentinela"
@@ -132,6 +156,18 @@ script:
           name: "Sentinela"
           message: "[OK] {{ titulo }} - {{ mensagem }}"
           entity_id: sensor.sentinela_status
+      - action: script.turn_on
+        continue_on_error: true
+        target: {entity_id: script.sentinela_livro}
+        data:
+          variables:
+            camada: "{{ 'N3' if tag.startswith('z2m') else 'OUTRO' }}"
+            sev: OK
+            tipo: resolvido
+            amb: ""
+            disp: ""
+            evento: "{{ titulo }}"
+            det: "{{ mensagem }}"
       - condition: state
         entity_id: input_boolean.sentinela_ativo
         state: "on"
@@ -142,6 +178,43 @@ script:
           data:
             tag: "sentinela_{{ tag }}"
             group: "sentinela_blueview"
+
+  # ------------------------------------------------------------------
+  # LIVRO DE INCIDENTES: 1 linha por evento em /media/sentinela/incidentes.csv
+  # Protecoes: chamado sem esperar (script.turn_on) e com continue_on_error;
+  # fila max 20 (excedente descartado em silencio); teto de 300 linhas/dia.
+  # Nao gera trafego de rede: grava so no disco local do HA.
+  # ------------------------------------------------------------------
+  sentinela_livro:
+    alias: "Sentinela - Gravar no livro de incidentes"
+    mode: queued
+    max: 20
+    max_exceeded: silent
+    fields:
+      camada: {description: "N0-N6, SEG"}
+      sev: {description: "P1-P4, OK, INFO"}
+      tipo: {description: "alerta, resolvido, auto-correcao, acao-manual, resumo-diario"}
+      amb: {description: "ambiente"}
+      disp: {description: "dispositivo"}
+      evento: {description: "o que houve"}
+      det: {description: "detalhe / o que o Sentinela fez"}
+    sequence:
+      - variables:
+          n: "{{ states('input_number.sentinela_livro_linhas_hoje') | int(0) }}"
+      - condition: template
+        value_template: "{{ n <= 300 }}"
+      - action: notify.send_message
+        target: {entity_id: notify.sentinela_livro}
+        data:
+          message: >-
+            {% macro c(x) %}{{ (x | default('') | string).replace(';', ',').replace('\n', ' ').replace('\r', ' ') | trim | truncate(240, true, '...') }}{% endmacro %}
+            {%- if n == 300 -%}
+            {{ now().strftime('%Y-%m-%d %H:%M:%S') }};N0;INFO;limite;;;Teto de 300 linhas/dia atingido;Livro pausado ate meia-noite
+            {%- else -%}
+            {{ now().strftime('%Y-%m-%d %H:%M:%S') }};{{ c(camada) }};{{ c(sev) }};{{ c(tipo) }};{{ c(amb) }};{{ c(disp) }};{{ c(evento) }};{{ c(det) }}
+            {%- endif %}
+      - action: input_number.increment
+        target: {entity_id: input_number.sentinela_livro_linhas_hoje}
 
 automation:
   # ================= N3 BARRAMENTOS: ANTENA / Z2M =================
@@ -252,6 +325,7 @@ automation:
               data:
                 sev: P3
                 tag: "antena_disp_{{ repeat.item.d }}"
+                disp: "{{ repeat.item.d }}"
                 titulo: "{{ repeat.item.d }} falhando"
                 mensagem: "{{ repeat.item.c }} erros de comando na ultima hora (sinal fraco ou rota ruim)."
 
@@ -290,6 +364,8 @@ automation:
               data:
                 sev: P3
                 tag: "zb_fora_{{ repeat.item.d }}"
+                disp: "{{ repeat.item.d }}"
+                amb: "{{ repeat.item.a }}"
                 titulo: "{{ repeat.item.d }} indisponivel"
                 mensagem: "Interruptor ({{ repeat.item.a }}) sem resposta ha mais de 15 min, com a antena online. Ver energia do ponto ou sinal."
       - repeat:
@@ -299,6 +375,7 @@ automation:
               data:
                 sev: P2
                 tag: "zb_area_{{ repeat.item.a | slugify }}"
+                amb: "{{ repeat.item.a }}"
                 titulo: "{{ repeat.item.c }} interruptores fora em {{ repeat.item.a }}"
                 mensagem: "Varios pontos do mesmo ambiente sem resposta: provavel queda de energia/disjuntor ou do roteador Zigbee da regiao."
 
@@ -323,6 +400,8 @@ automation:
             data:
               sev: P3
               tag: "som_{{ trigger.entity_id }}"
+              disp: "{{ state_attr(trigger.entity_id,'friendly_name') or trigger.entity_id }}"
+              amb: "{{ area_name(trigger.entity_id) or '' }}"
               titulo: "{{ state_attr(trigger.entity_id,'friendly_name') or trigger.entity_id }} offline"
               mensagem: "Amplificador fora da rede ha 10 min. Recarreguei a integracao e ele nao voltou: ver energia ou Wi-Fi."
         else:
@@ -330,6 +409,18 @@ automation:
             data:
               name: "Sentinela"
               message: "[N1-auto] {{ trigger.entity_id }} voltou apos recarregar a integracao LinkPlay."
+          - action: script.turn_on
+            continue_on_error: true
+            target: {entity_id: script.sentinela_livro}
+            data:
+              variables:
+                camada: N4
+                sev: INFO
+                tipo: auto-correcao
+                amb: "{{ area_name(trigger.entity_id) or '' }}"
+                disp: "{{ state_attr(trigger.entity_id,'friendly_name') or trigger.entity_id }}"
+                evento: "SoundSmart fora da rede 10 min"
+                det: "Recarreguei a integracao LinkPlay e voltou"
 
   # ================= N5 LOGICA: PARALELOS (auto-correcao) =================
   - id: voice_sentinela_n5_paralelos
@@ -397,6 +488,18 @@ automation:
               data:
                 name: "Sentinela"
                 message: "[N1-auto] Paralelo {{ repeat.item.nome }}: {{ repeat.item.f | join(', ') }} alinhado(s) a principal ({{ repeat.item.e }})."
+            - action: script.turn_on
+              continue_on_error: true
+              target: {entity_id: script.sentinela_livro}
+              data:
+                variables:
+                  camada: N5
+                  sev: INFO
+                  tipo: auto-correcao
+                  amb: "{{ area_name(repeat.item.m) or '' }}"
+                  disp: "{{ repeat.item.nome }}"
+                  evento: "Paralelo desalinhado"
+                  det: "{{ repeat.item.f | join(', ') }} alinhado(s) a principal {{ repeat.item.m }} ({{ repeat.item.e }})"
       - repeat:
           for_each: "{{ travados }}"
           sequence:
@@ -404,6 +507,8 @@ automation:
               data:
                 sev: P3
                 tag: "paralelo_{{ repeat.item.g }}"
+                disp: "{{ repeat.item.nome }}"
+                amb: "{{ area_name(repeat.item.m) or '' }}"
                 titulo: "Paralelo {{ repeat.item.nome }} desalinhando"
                 mensagem: "Ja corrigi 3 vezes na ultima hora e voltou a divergir ({{ repeat.item.f | join(', ') }}). Parei de corrigir: ver tecla ou sinal."
 
@@ -528,6 +633,7 @@ automation:
               data:
                 sev: P3
                 tag: "painel_{{ repeat.item.n | slugify }}"
+                disp: "{{ repeat.item.n }}"
                 titulo: "{{ repeat.item.n }}"
                 mensagem: "{{ repeat.item.n }}: {{ repeat.item.m }}."
 
@@ -576,6 +682,18 @@ automation:
         data:
           name: "Sentinela"
           message: "[N2] Botao {{ trigger.event.data.action }} acionado pelo celular."
+      - action: script.turn_on
+        continue_on_error: true
+        target: {entity_id: script.sentinela_livro}
+        data:
+          variables:
+            camada: N3
+            sev: INFO
+            tipo: acao-manual
+            amb: ""
+            disp: "Zigbee2MQTT"
+            evento: "Botao do push: {{ trigger.event.data.action }}"
+            det: "Acionado pelo celular"
 
   # ================= RESUMOS =================
   - id: voice_sentinela_resumo
@@ -632,6 +750,52 @@ automation:
     actions:
       - action: input_boolean.turn_off
         target: {entity_id: input_boolean.sentinela_manutencao}
+
+  # ================= LIVRO: resumo diario da antena + zera contador =================
+  - id: voice_sentinela_livro_diario
+    alias: "Sentinela - Livro: resumo diario da antena (23:58) e zera contador"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "23:58:00"
+        id: resumo
+      - trigger: time
+        at: "00:00:30"
+        id: zera
+    actions:
+      - if:
+          - condition: trigger
+            id: zera
+        then:
+          - action: input_number.set_value
+            target: {entity_id: input_number.sentinela_livro_linhas_hoje}
+            data: {value: 0}
+        else:
+          - variables:
+              devs: "{{ state_attr('sensor.voice_sentinela_erros_da_antena_1h','por_dispositivo_hoje') or {} }}"
+              hist: "{{ state_attr('sensor.voice_sentinela_erros_da_antena_1h','historico') or [] }}"
+              hoje: "{{ today_at().timestamp() | int }}"
+              linhas: >
+                {% set h = hist | selectattr('t','ge', hoje) | selectattr('n','eq','warning') | list %}
+                {% set ns = namespace(o=[]) %}
+                {% for d in (devs.keys() | list + (h | map(attribute='d') | list)) | unique %}
+                  {% if d != '-' %}{% set ns.o = ns.o + [{'d': d, 'e': devs.get(d, 0) | int, 'w': h | selectattr('d','eq',d) | list | count}] %}{% endif %}
+                {% endfor %}{{ (ns.o | sort(attribute='e', reverse=true))[:20] }}
+          - repeat:
+              for_each: "{{ linhas }}"
+              sequence:
+                - action: script.turn_on
+                  continue_on_error: true
+                  target: {entity_id: script.sentinela_livro}
+                  data:
+                    variables:
+                      camada: N3
+                      sev: INFO
+                      tipo: resumo-diario
+                      amb: ""
+                      disp: "{{ repeat.item.d }}"
+                      evento: "Antena: {{ repeat.item.e }} erros e {{ repeat.item.w }}+ avisos hoje"
+                      det: "Resumo do dia (avisos: ultimos 50 registros)"
 
 # ================= PENDENTE: N0/N1 REDE (UniFi) =================
 # Quando a integracao UniFi Network estiver ativa:
