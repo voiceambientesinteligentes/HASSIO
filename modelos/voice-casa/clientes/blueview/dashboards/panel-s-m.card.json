@@ -1,0 +1,16 @@
+{"type":"custom:voice-painel-card","title":"Suíte Master","image":"/local/voice-casa/fundos/r06/suite_master.jpg?v=3","home_timeout":60,"climate":"climate.ar_suite_master",
+"pages":[
+ {"name":"Suíte","icon":"mdi:bed-king-outline","items":[
+   {"name":"Luz","icon":"mdi:ceiling-light-outline","entity":"switch.int_cab_esq_s_m_l3"},
+   {"name":"Cortineiro","icon":"mdi:led-strip-variant","entity":"switch.int_cab_dir_s_m_l4"},
+   {"name":"Flap da TV","icon":"mdi:television","entity":"switch.flap_tv_suite_master","extra":true,"on_label":"aberto","off_label":"fechado"}]},
+ {"name":"Closet","icon":"mdi:hanger","items":[
+   {"name":"Luz","icon":"mdi:ceiling-light-outline","entity":"switch.int_cab_esq_s_m_l2"},
+   {"name":"LED","icon":"mdi:led-strip-variant","entity":"switch.int_clos_s_mm_l2"},
+   {"name":"Cortineiro","icon":"mdi:led-strip-variant","entity":"switch.int_cab_esq_s_m_l4"},
+   {"name":"LED Roupeiro","icon":"mdi:wardrobe-outline","entity":"switch.int_s_m_l4"}]},
+ {"name":"Banheiro","icon":"mdi:shower-head","items":[
+   {"name":"Luz 1","icon":"mdi:ceiling-light-outline","entity":"switch.int_banh_m_l1"},
+   {"name":"Luz 2","icon":"mdi:ceiling-light-outline","entity":"switch.int_banh_m_l2"},
+   {"name":"Luz 3","icon":"mdi:ceiling-light-outline","entity":"switch.int_banh_m_l3"},
+   {"name":"Luz 4","icon":"mdi:ceiling-light-outline","entity":"switch.int_banh_m_l4"}]}]}
