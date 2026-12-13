@@ -102,3 +102,4 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 - [ ] Closet (Suite Master): configurar +1 emissor I.R. (pedido do Fernando 13/12 12:55) - cadastrar no HA, aprender os codigos e ligar a dashboard; IR/acionamento so com ordem explicita do Fernando
 - [ ] Painel 4" Suite Master (dashboard): ajustar o controlador do ar - o texto "TOQUE P/ DESLIGAR" fica em cima da barra/bolinha de arrastar (pedido do Fernando 13/12 12:56)
 - [ ] Painel 4" Suite Master (dashboard): faltam pontos de iluminacao (hoje a aba Suite mostra so "Luz" e "Cortineiro") - levantar com o Fernando quais circuitos faltam e incluir (13/12 12:56)
+- [ ] Configurar os televisores da Sala de TV, Suite Master e Suite 6 no HA e nas dashboards (pedido do Fernando 13/12 12:56) - ligar/desligar/acionar TV so com ordem explicita do Fernando
