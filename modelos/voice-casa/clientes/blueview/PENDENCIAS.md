@@ -2,15 +2,21 @@
 Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 
 ## Painéis (telas touch)
-- [ ] **Painel 10" Living: voltar sozinho após queda de energia + travar o tablet** (Fernando, 13/12)
+- [x] ~~**Painel 10" Living: voltar sozinho após queda de energia + travar o tablet**~~ (resolvido 13/12 11:07) — reinício testado: abre sozinho no VOICE Casa, permissões mantidas, Início/barra/recentes travados, saída só com PIN (sem dica).
   - Fully: Launch on Boot, Keep Screen On, Auto Reload on Network Reconnect / Page Error, watchdog/restart after crash.
   - Kiosk Mode (Fully PLUS, licença paga por aparelho — decisão/compra do Fernando): Fully como app Início "Sempre", PIN de saída (fica com o Fernando), Disable Status Bar/Home/Power, Lock Safe Mode.
   - 13/12 10:00: Kiosk Mode ligado (Status Bar, Volume, Home, Context Menus, Other Apps); acessibilidade, alarmes e "exibir sobre outros apps" concedidos ao Fully. PIN padrão 1234 → Fernando trocar.
   - Teste: tirar o cabo PoE do painel ~10 s → deve voltar sozinho no VOICE Casa. Conferir alerta/volta no Sentinela.
   - Depois: o 10" também tem o app Home Assistant instalado → desinstalar se não for usado.
   - [x] ~~Teste de queda de energia pelo PoE do switch~~ (13/12 10:09): energia 10:09:49 → painel de volta na rede 10:10:33 (~45 s). Controle de PoE da porta reabilitado só para o teste e DESABILITADO de novo.
-  - [ ] Permissões "Alarmes e lembretes" e "Exibir sobre outros apps" do Fully voltam a desligar (Fernando ativou várias vezes). Fixar pelo adb (pedido do Fernando 10:18) — falta: instalar adb (platform-tools) no VOICESERVER e ligar a depuração no painel 10".
-  - [ ] **Comprar licença Fully PLUS** (Fernando): 1 por aparelho, pagamento único, vinculada ao Device ID. Sem ela aparece "Please Get a License" sobre o VOICE Casa. Blue View = 2 (Living 10" + Panel S.M. 4").
+  - [x] ~~Permissões do Fully (overlay, acesso a uso, alarmes) sumiam no boot~~ (13/12 11:05). Causa: o Android grava as permissões no disco só ~30 min depois; os reinícios de teste vinham antes disso. Correção: reaplicadas pelo adb + `appops write-settings` (gravação imediata). Reinício 11:06 confirmou: ficaram. Sem Device Owner e sem paliativo.
+  - [x] ~~Fully como app de início~~ (13/12 10:48): ligado "Disable Home Button" + "Switch Kiosk Mode on" → Fully definido como Home padrão.
+  - [x] ~~Depuração USB/rede do painel~~ DESLIGADA de novo (13/12 11:07). Para mexer pela rede outra vez: Fernando religa em Opções do desenvolvedor.
+  - [ ] **Trocar o PIN do Kiosk** (Fernando): o PIN atual apareceu na tela antes da licença.
+  - Device Owner: NÃO necessário. Obs.: a versão Play do Fully (1.61.4-play) não permite (componente desativado); exigiria o APK do site. Conta Google do painel mantida.
+  - Atenção: se alguém mexer nessas permissões no futuro, reiniciar só 30+ min depois (ou repetir `appops write-settings` pelo adb).
+  - [x] ~~Comprar licença Fully PLUS do 10"~~ (13/12 11:02): comprada pelo celular (license.fully-kiosk.com), e-mail da empresa, Device ID 7d836d3e-1fe54856. Ativa (marca sumiu).
+  - [ ] **Comprar licença Fully PLUS do 4" (Panel S.M.)** (Fernando): mesmo caminho; Device ID no menu lateral do Fully do 4".
 - [ ] **TESTE EFETIVO DOS 2 PAINÉIS: visual e funcional** (Fernando, 13/12)
   - Painel Living (Jeeston 10.1", Fully, VOICE Casa) e Panel S.M. (4", Fully, /panel-s-m/suite-master).
   - Visual: encaixe na tela, fundos, legibilidade, sem barras do HA/Android.
