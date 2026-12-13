@@ -2,6 +2,12 @@
 Atualizado em 13/12/2026. Marque [x] quando concluir e anote a data.
 
 ## Painéis (telas touch)
+- [ ] **TESTE EFETIVO DOS 2 PAINÉIS: visual e funcional** (Fernando, 13/12)
+  - Painel Living (Jeeston 10.1", Fully, VOICE Casa) e Panel S.M. (4", Fully, /panel-s-m/suite-master).
+  - Visual: encaixe na tela, fundos, legibilidade, sem barras do HA/Android.
+  - Funcional: cada luz liga/desliga de verdade, ar (temperatura/modo), deslizar entre menus, volta ao Ar em 60 s (4"), reabertura após queda de rede/energia.
+  - 13/12: Fully instalado no 4", Start URL corrigida (era https → http), chegou ao login do HA. Falta o login do usersuitemaster e o teste.
+  - Depois do teste: desativar o app antigo do HA no 4" (gera "invalid authentication" pelo IP externo) e ligar o Kiosk Mode com PIN.
 - [ ] **Tela 4" Suíte Master (Panel_S.M.) via Fully Kiosk** — decidido pelo Fernando em 12/12. Responsável: Fernando, no aparelho.
   1. Instalar o Fully Kiosk Browser no painel de 4".
   2. Settings:
@@ -22,23 +28,13 @@ Atualizado em 13/12/2026. Marque [x] quando concluir e anote a data.
 - [ ] "Apagar tudo" geral da Suíte (Suíte + Closet + Banheiro)? Hoje cada tela apaga só o próprio ambiente.
 
 ## Sentinela
-- [ ] **N0/N1 Rede: integração UniFi Network** — EM ANDAMENTO (13/12)
-  - Feito:
-    - usuário local `homeassistant` criado pelo Fernando no UniFi OS
-    - HA alcança o gateway 192.168.2.1:443
-  - 13/12 11:42 — 1ª tentativa no HA: "Falha ao conectar". No log, o UniFi respondeu **429 "login attempt limit"**: bloqueio temporário por excesso de tentativas, não é rede.
-  - Fernando:
-    1. **Trocar a senha** do usuário `homeassistant` no UniFi, porque ela foi escrita no chat do projeto.
-    2. Conferir que o usuário é LOCAL ("Restrict to Local Access Only") e tem acesso ao UniFi Network (View Only recomendado).
-    3. Esperar ~15 min sem tentar e adicionar a integração UMA vez:
-       - Host 192.168.2.1, porta 443, SSL desmarcado, site default
-       - a senha ele mesmo digita
-    4. Dizer se há câmeras (Protect) e a lista de APs/switches. Se não souber, eu descubro pela integração.
-  - Claude, depois que entrar:
-    - rastrear só os equipamentos da automação: painéis, SMHUB Nano, VOICESERVER, 3 SoundSmart
-    - desligar o rastreamento de clientes/visitas
-    - Sentinela N0/N1: gateway/AP/switch offline, WAN caída, equipamento da automação fora da rede → push + Livro
-    - status da rede na aba Sentinela
+- [x] **N0/N1 Rede: integração UniFi Network** — FEITO 13/12 (integração adicionada pelo Fernando).
+  - Todas as entidades habilitadas (81) + sensores de banda (rx/tx) e de tempo ligado.
+  - 3 automações novas (UI): equipamento UniFi offline, internet caiu, automação fora da rede / sem PoE (Nano, painéis, VOICESERVER, SoundSmart).
+  - Seção "N1 Rede (UniFi)" na aba Sentinela.
+- [ ] Fernando: **trocar a senha do usuário homeassistant no UniFi** (foi escrita no chat) e atualizar na integração (Reconfigurar).
+- [ ] Fernando: **reconectar a unidade Y: (\\192.168.2.22\config) no VOICESERVER** — caiu; sem ela não edito os pacotes. Pendente depois: trocar n1_rede "pendente_unifi" → status real no sensor Sentinela status.
+- [ ] Wi-Fi: há 4 redes (Blueview 1000, VOICE ALEXA, VOICE AUTOMACAO, Visitantes FG). Botões "regenerar senha" do Wi-Fi e chaves de porta/PoE estão habilitados no HA: NÃO colocar em painel de cliente.
 - [ ] Vigia do vigia: confirmar se o HASSIO é o 192.168.100.229. Depois disso, plano de heartbeat para aprovação.
 - [ ] Usuário MQTT "sentinela" somente leitura + ACL (o Fernando cria a senha).
 - [ ] Ping dos painéis como prova de vida. Fica dispensado se a integração Fully for feita.

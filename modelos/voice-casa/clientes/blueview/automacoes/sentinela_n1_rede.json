@@ -1,0 +1,250 @@
+[
+ {
+  "id": "voice_sentinela_n1_unifi_equipamentos",
+  "alias": "Sentinela N1 - Equipamento de rede UniFi offline",
+  "mode": "queued",
+  "description": "Gateway UDR, AP AREA INTEGRADA e switch USW-Lite-8-PoE. Criado 13/12/2026.",
+  "triggers": [
+   {
+    "trigger": "state",
+    "entity_id": [
+     "sensor.voice_decorado_blueviwer_1000_estado",
+     "sensor.area_integrada_estado",
+     "sensor.usw_lite_8_poe_estado"
+    ],
+    "not_to": [
+     "connected"
+    ],
+    "for": "00:03:00",
+    "id": "caiu"
+   },
+   {
+    "trigger": "state",
+    "entity_id": [
+     "sensor.voice_decorado_blueviwer_1000_estado",
+     "sensor.area_integrada_estado",
+     "sensor.usw_lite_8_poe_estado"
+    ],
+    "to": "connected",
+    "id": "voltou"
+   }
+  ],
+  "conditions": [
+   {
+    "condition": "template",
+    "value_template": "{{ trigger.id=='caiu' or (trigger.from_state is not none and trigger.from_state.state not in ['connected','unknown']) }}"
+   }
+  ],
+  "actions": [
+   {
+    "choose": [
+     {
+      "conditions": [
+       {
+        "condition": "trigger",
+        "id": "caiu"
+       }
+      ],
+      "sequence": [
+       {
+        "action": "script.sentinela_alerta",
+        "data": {
+         "sev": "{{ 'P1' if 'blueviwer' in trigger.entity_id or 'usw_lite' in trigger.entity_id else 'P2' }}",
+         "tag": "rede_{{ trigger.entity_id.split('.')[1] }}",
+         "titulo": "Rede: {{ trigger.to_state.name | replace(' Estado','') }} offline",
+         "mensagem": "{{ trigger.to_state.name }} = {{ trigger.to_state.state }} ha 3 min. {{ 'Impacto: toda a rede, internet e HA podem ficar sem acesso.' if 'blueviwer' in trigger.entity_id else ('Impacto: Nano Zigbee, paineis e portas cabeadas do switch (PoE).' if 'usw_lite' in trigger.entity_id else 'Impacto: Wi-Fi (Alexa, celulares, SoundSmart).') }} Verificar energia/cabo do equipamento.",
+         "disp": "{{ trigger.to_state.name | replace(' Estado','') }}",
+         "amb": "Rede"
+        }
+       }
+      ]
+     }
+    ],
+    "default": [
+     {
+      "action": "script.sentinela_resolvido",
+      "data": {
+       "tag": "rede_{{ trigger.entity_id.split('.')[1] }}",
+       "titulo": "Rede: {{ trigger.to_state.name | replace(' Estado','') }} voltou",
+       "mensagem": "Equipamento conectado de novo."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "voice_sentinela_n1_internet",
+  "alias": "Sentinela N1 - Internet (WAN) caiu",
+  "mode": "single",
+  "description": "Latencias do UDR para Google/Cloudflare/Microsoft todas sem valor por 3 min. Criado 13/12/2026.",
+  "triggers": [
+   {
+    "trigger": "template",
+    "value_template": "{{ ['sensor.voice_decorado_blueviwer_1000_latencia_para_google_wan','sensor.voice_decorado_blueviwer_1000_latencia_para_cloudflare_wan','sensor.voice_decorado_blueviwer_1000_latencia_para_microsoft_wan'] | map('states') | reject('in',['unavailable','unknown','none']) | list | count == 0 }}",
+    "for": "00:03:00"
+   }
+  ],
+  "actions": [
+   {
+    "action": "script.sentinela_alerta",
+    "data": {
+     "sev": "P1",
+     "tag": "rede_internet",
+     "titulo": "Internet caiu",
+     "mensagem": "O gateway UniFi nao alcanca Google, Cloudflare nem Microsoft ha 3 min. A automacao local continua funcionando; acesso remoto, push, Spotify e Alexa ficam fora. (Este aviso pode chegar so quando a internet voltar.)",
+     "disp": "Gateway UDR",
+     "amb": "Rede"
+    }
+   },
+   {
+    "wait_template": "{{ ['sensor.voice_decorado_blueviwer_1000_latencia_para_google_wan','sensor.voice_decorado_blueviwer_1000_latencia_para_cloudflare_wan','sensor.voice_decorado_blueviwer_1000_latencia_para_microsoft_wan'] | map('states') | reject('in',['unavailable','unknown','none']) | list | count > 0 }}",
+    "timeout": "12:00:00",
+    "continue_on_timeout": false
+   },
+   {
+    "action": "script.sentinela_resolvido",
+    "data": {
+     "tag": "rede_internet",
+     "titulo": "Internet voltou",
+     "mensagem": "Gateway voltou a responder na WAN."
+    }
+   }
+  ]
+ },
+ {
+  "id": "voice_sentinela_n1_automacao_na_rede",
+  "alias": "Sentinela N1 - Equipamento da automacao fora da rede / sem PoE",
+  "mode": "queued",
+  "description": "Nano, VOICESERVER, SoundSmart (rastreio UniFi) e consumo PoE do Nano e dos paineis. Criado 13/12/2026.",
+  "triggers": [
+   {
+    "trigger": "state",
+    "entity_id": [
+     "device_tracker.hub_zigbee",
+     "device_tracker.voiceserver",
+     "device_tracker.streaming_1_9e67",
+     "device_tracker.streaming_2_9e6a",
+     "device_tracker.streaming_3_9eb8"
+    ],
+    "to": "not_home",
+    "for": "00:05:00",
+    "id": "caiu"
+   },
+   {
+    "trigger": "numeric_state",
+    "entity_id": [
+     "sensor.usw_lite_8_poe_hub_potencia_poe",
+     "sensor.usw_lite_8_poe_painel_suite_master_potencia_poe",
+     "sensor.usw_lite_8_poe_painel_living_potencia_poe"
+    ],
+    "below": 0.3,
+    "for": "00:01:00",
+    "id": "caiu"
+   },
+   {
+    "trigger": "state",
+    "entity_id": [
+     "device_tracker.hub_zigbee",
+     "device_tracker.voiceserver",
+     "device_tracker.streaming_1_9e67",
+     "device_tracker.streaming_2_9e6a",
+     "device_tracker.streaming_3_9eb8"
+    ],
+    "from": "not_home",
+    "to": "home",
+    "id": "voltou"
+   },
+   {
+    "trigger": "numeric_state",
+    "entity_id": [
+     "sensor.usw_lite_8_poe_hub_potencia_poe",
+     "sensor.usw_lite_8_poe_painel_suite_master_potencia_poe",
+     "sensor.usw_lite_8_poe_painel_living_potencia_poe"
+    ],
+    "above": 0.3,
+    "id": "voltou"
+   }
+  ],
+  "variables": {
+   "m": {
+    "device_tracker.hub_zigbee": [
+     "SMHUB Nano (antena Zigbee)",
+     "P1"
+    ],
+    "device_tracker.voiceserver": [
+     "VOICESERVER",
+     "P2"
+    ],
+    "device_tracker.streaming_1_9e67": [
+     "SoundSmart 9E67",
+     "P3"
+    ],
+    "device_tracker.streaming_2_9e6a": [
+     "SoundSmart 9E6A (Sala TV)",
+     "P3"
+    ],
+    "device_tracker.streaming_3_9eb8": [
+     "SoundSmart 9EB8",
+     "P3"
+    ],
+    "sensor.usw_lite_8_poe_hub_potencia_poe": [
+     "SMHUB Nano (PoE porta HUB)",
+     "P1"
+    ],
+    "sensor.usw_lite_8_poe_painel_suite_master_potencia_poe": [
+     "Painel Suite Master (PoE)",
+     "P2"
+    ],
+    "sensor.usw_lite_8_poe_painel_living_potencia_poe": [
+     "Painel Living (PoE)",
+     "P2"
+    ]
+   }
+  },
+  "actions": [
+   {
+    "variables": {
+     "nome": "{{ m[trigger.entity_id][0] }}",
+     "sev": "{{ m[trigger.entity_id][1] }}",
+     "tag": "rede_{{ trigger.entity_id.split('.')[1] }}"
+    }
+   },
+   {
+    "choose": [
+     {
+      "conditions": [
+       {
+        "condition": "trigger",
+        "id": "caiu"
+       }
+      ],
+      "sequence": [
+       {
+        "action": "script.sentinela_alerta",
+        "data": {
+         "sev": "{{ sev }}",
+         "tag": "{{ tag }}",
+         "titulo": "{{ nome }} {{ 'sem energia PoE' if 'potencia_poe' in trigger.entity_id else 'fora da rede' }}",
+         "mensagem": "{{ 'A porta PoE do switch parou de alimentar o equipamento (cabo solto, porta ou PoE desligado).' if 'potencia_poe' in trigger.entity_id else 'O UniFi nao ve o equipamento na rede ha 5 min (energia, cabo ou Wi-Fi).' }}{{ ' Impacto: antena Zigbee cai, interruptores ficam sem comando.' if 'hub' in trigger.entity_id else '' }}",
+         "disp": "{{ nome }}",
+         "amb": "Rede"
+        }
+       }
+      ]
+     }
+    ],
+    "default": [
+     {
+      "action": "script.sentinela_resolvido",
+      "data": {
+       "tag": "{{ tag }}",
+       "titulo": "{{ nome }} de volta",
+       "mensagem": "Equipamento voltou."
+      }
+     }
+    ]
+   }
+  ]
+ }
+]
