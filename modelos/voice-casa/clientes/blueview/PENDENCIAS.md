@@ -91,3 +91,7 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
   - Proximos passos: conferir no painel com adb (cache do WebView do Fully, versao do kiosk-mode carregada, usuario logado); alternativa: ?kiosk na Start URL do Fully
 - [ ] Painel 10": luz traseira (LED) + MQTT embarcado do painel - descobrir como acionar (apps do fabricante "Multifunctionclock"/"smt-test"?) e expor no HA via MQTT. Precisa depuracao religada pelo Fernando.
 - [ ] Painel 10": REATIVAR o Kiosk Mode do Fully - SO quando o Fernando pedir (13/12 12:08 ele desligou e pediu para nao reativar ainda, pode haver outras alteracoes). Ao reativar: Enable Kiosk Mode -> sair do Settings -> "Switch Kiosk Mode on?" YES -> Fully como Home padrao; conferir Home/Recentes/barra, 3 appops allow + appops write-settings, acessibilidade; depois desligar depuracao.
+- [x] ~~Painel 10": MQTT embarcado + luz traseira~~ (13/12 12:30: conectado ao Mosquitto do HA com usuario mqtt_painel_living; light.painel_living_painel_living_rgb + backlight, temp/umid/distancia, door1/2, switch1/2; Fernando confirmou "tudo certo")
+- [ ] Painel 10": renomear entidades MQTT para "Painel Living - ..." e decidir uso da luz traseira (fixa ou por presenca via sensor de distancia)
+- [ ] Painel 10": depuracao (adb) ficou LIGADA e kiosk DESLIGADO a pedido do Fernando - desligar adb junto com a reativacao do kiosk
+- [ ] Painel 4" (Suite Master): Device ID do Fully = 47e353d9-910d53c6 (para comprar a licenca PLUS)
