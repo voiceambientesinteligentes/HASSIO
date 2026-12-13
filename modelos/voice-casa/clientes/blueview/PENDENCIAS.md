@@ -85,4 +85,8 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 - [ ] Atualizações de A Curadoria, DameDream e HASSIO. A Curadoria segue a REGRA DO PORTÃO.
 - [x] ~~Painel 10": logo VOICE como protecao de tela (5 min) e papel de parede do Android~~ (13/12 11:39; imagem em /config/www/voice-casa/voice-protecao.jpg)
 - [ ] Antes de retirar o VOICESERVER: tirar device_tracker.voiceserver do Sentinela N1 e desativar/mover a tarefa semanal "Livro Blue View"
-- [ ] Opcional: esconder o cabecalho branco "Casa" do HA no painel 10" (kiosk-mode nao esta ocultando para o usuario do painel)
+- [ ] Painel 10": barra branca "Casa" (cabecalho do HA, lupa + Assist) ainda aparece no topo da dashboard. Fernando quer SO a dashboard.
+  - Feito 13/12 11:46: hide_header:true tambem no user_settings do "user blueview" (VOICE Casa e VOICE vitrine); backups em novo-cliente/ha/backup-dashboard-*.pre-hideheader.*.json
+  - No PC (admin) o cabecalho some; no painel (USER BlueView, Fully) ainda nao confirmado / seguia aparecendo
+  - Proximos passos: conferir no painel com adb (cache do WebView do Fully, versao do kiosk-mode carregada, usuario logado); alternativa: ?kiosk na Start URL do Fully
+- [ ] Painel 10": luz traseira (LED) + MQTT embarcado do painel - descobrir como acionar (apps do fabricante "Multifunctionclock"/"smt-test"?) e expor no HA via MQTT. Precisa depuracao religada pelo Fernando.
