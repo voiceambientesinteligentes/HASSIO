@@ -12,7 +12,7 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
   - [x] ~~Permissões do Fully (overlay, acesso a uso, alarmes) sumiam no boot~~ (13/12 11:05). Causa: o Android grava as permissões no disco só ~30 min depois; os reinícios de teste vinham antes disso. Correção: reaplicadas pelo adb + `appops write-settings` (gravação imediata). Reinício 11:06 confirmou: ficaram. Sem Device Owner e sem paliativo.
   - [x] ~~Fully como app de início~~ (13/12 10:48): ligado "Disable Home Button" + "Switch Kiosk Mode on" → Fully definido como Home padrão.
   - [x] ~~Depuração USB/rede do painel~~ DESLIGADA de novo (13/12 11:07). Para mexer pela rede outra vez: Fernando religa em Opções do desenvolvedor.
-  - [ ] **Trocar o PIN do Kiosk** (Fernando): o PIN atual apareceu na tela antes da licença.
+  - [x] ~~Trocar o PIN do Kiosk~~ (Fernando, 13/12 11:12). Novo PIN fica só com o Fernando. Não reiniciar o painel até ~11:45 (gravação adiada do Android).
   - Device Owner: NÃO necessário. Obs.: a versão Play do Fully (1.61.4-play) não permite (componente desativado); exigiria o APK do site. Conta Google do painel mantida.
   - Atenção: se alguém mexer nessas permissões no futuro, reiniciar só 30+ min depois (ou repetir `appops write-settings` pelo adb).
   - [x] ~~Comprar licença Fully PLUS do 10"~~ (13/12 11:02): comprada pelo celular (license.fully-kiosk.com), e-mail da empresa, Device ID 7d836d3e-1fe54856. Ativa (marca sumiu).
