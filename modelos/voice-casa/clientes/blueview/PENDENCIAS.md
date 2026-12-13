@@ -8,6 +8,8 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
   - 13/12 10:00: Kiosk Mode ligado (Status Bar, Volume, Home, Context Menus, Other Apps); acessibilidade, alarmes e "exibir sobre outros apps" concedidos ao Fully. PIN padrão 1234 → Fernando trocar.
   - Teste: tirar o cabo PoE do painel ~10 s → deve voltar sozinho no VOICE Casa. Conferir alerta/volta no Sentinela.
   - Depois: o 10" também tem o app Home Assistant instalado → desinstalar se não for usado.
+  - [x] ~~Teste de queda de energia pelo PoE do switch~~ (13/12 10:09): energia 10:09:49 → painel de volta na rede 10:10:33 (~45 s). Controle de PoE da porta reabilitado só para o teste e DESABILITADO de novo.
+  - [ ] Permissões "Alarmes e lembretes" e "Exibir sobre outros apps" do Fully voltam a desligar (Fernando ativou várias vezes). Fixar pelo adb (pedido do Fernando 10:18) — falta: instalar adb (platform-tools) no VOICESERVER e ligar a depuração no painel 10".
   - [ ] **Comprar licença Fully PLUS** (Fernando): 1 por aparelho, pagamento único, vinculada ao Device ID. Sem ela aparece "Please Get a License" sobre o VOICE Casa. Blue View = 2 (Living 10" + Panel S.M. 4").
 - [ ] **TESTE EFETIVO DOS 2 PAINÉIS: visual e funcional** (Fernando, 13/12)
   - Painel Living (Jeeston 10.1", Fully, VOICE Casa) e Panel S.M. (4", Fully, /panel-s-m/suite-master).
@@ -48,6 +50,7 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 - [ ] **Porta HUB desligada às 09:27 de 13/12 sem autor identificado** (Zigbee fora 116 s). Comando veio da interface do HA com o usuário admin, logo após a integração UniFi carregar; não foi o Claude (sem comandos entre 09:18 e 09:39); Fernando não mexeu. Ações:
   - Fernando: criar um usuário admin separado para o Claude (ex.: voice.claude) com token próprio, para o registro separar Claude de pessoa.
   - Fernando: revisar/encerrar a sessão admin do IP externo 189.112.16.14 (Perfil → Segurança).
+- [x] ~~Sentinela: painéis 10" e 4" removidos ou desligados~~ (13/12): PoE da porta < 0,3 W por 1 min (já existia; disparou P2 às 10:12:43 na retirada do 10") + NOVO: painel fora da rede no UniFi por 2 min (desligado/travado/retirado) → P2, com aviso de volta.
 - [ ] Vigia do vigia: confirmar se o HASSIO é o 192.168.100.229. Depois disso, plano de heartbeat para aprovação.
 - [ ] Usuário MQTT "sentinela" somente leitura + ACL (o Fernando cria a senha).
 - [ ] Ping dos painéis como prova de vida. Fica dispensado se a integração Fully for feita.
