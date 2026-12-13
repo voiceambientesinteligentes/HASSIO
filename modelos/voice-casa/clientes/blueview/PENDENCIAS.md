@@ -97,4 +97,5 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 - [ ] Painel 4" (Suite Master): Device ID do Fully = 47e353d9-910d53c6 (para comprar a licenca PLUS)
 - [x] ~~Painel 4": comprar licenca PLUS (Device ID 47e353d9-910d53c6) - marca d'agua aparece desde 13/12 12:37 (protecao de tela configurada)~~ (13/12, licenca ativa)
 - [x] ~~Painel 4": kiosk + Fully como Home~~ (13/12 12:51)
-- [ ] Painel 4": Fernando troca o PIN do kiosk (padrao ate la) + teste de reboot avisado + desligar depuracao
+- [x] ~~Painel 4": Fernando troca o PIN do kiosk~~ (13/12 12:53)
+- [ ] Painel 4": REATIVAR o kiosk SO no final, quando o Fernando pedir (ele desativou em 13/12 12:53 apos trocar o PIN). Ao reativar: Enable Kiosk ON, sair das configuracoes, "Switch Kiosk Mode on?" YES, conferir Fully como Home; depois teste de reboot AVISADO e desligar a depuracao (adb). PIN fica com o Fernando.
