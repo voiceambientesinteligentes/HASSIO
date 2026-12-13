@@ -1,5 +1,5 @@
 # Blue View - Pendências do projeto
-Atualizado em 13/12/2026. Marque [x] quando concluir e anote a data.
+Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 
 ## Painéis (telas touch)
 - [ ] **TESTE EFETIVO DOS 2 PAINÉIS: visual e funcional** (Fernando, 13/12)
@@ -9,9 +9,9 @@ Atualizado em 13/12/2026. Marque [x] quando concluir e anote a data.
   - 13/12: Fully instalado no 4", Start URL corrigida (era https → http), chegou ao login do HA. Falta o login do usersuitemaster e o teste.
   - Depois do teste: desativar o app antigo do HA no 4" (gera "invalid authentication" pelo IP externo) e ligar o Kiosk Mode com PIN.
 - [ ] **Tela 4" Suíte Master (Panel_S.M.) via Fully Kiosk** — decidido pelo Fernando em 12/12. Responsável: Fernando, no aparelho.
-  1. Instalar o Fully Kiosk Browser no painel de 4".
+  1. ~~Instalar o Fully Kiosk Browser no painel de 4".~~ (13/12)
   2. Settings:
-     - Start URL: `http://192.168.2.22/panel-s-m/suite-master`. Porta 80; a 8123 não responde.
+     - ~~Start URL: `http://192.168.2.22/panel-s-m/suite-master`~~ (13/12, corrigida de https para http)
      - Kiosk Mode ligado, com PIN de saída anotado
      - Keep Screen On, Launch on Boot e Auto Reload on Network Reconnect
      - Fullscreen / Hide Navigation Bar
@@ -28,13 +28,19 @@ Atualizado em 13/12/2026. Marque [x] quando concluir e anote a data.
 - [ ] "Apagar tudo" geral da Suíte (Suíte + Closet + Banheiro)? Hoje cada tela apaga só o próprio ambiente.
 
 ## Sentinela
-- [x] **N0/N1 Rede: integração UniFi Network** — FEITO 13/12 (integração adicionada pelo Fernando).
+- [x] ~~**N0/N1 Rede: integração UniFi Network**~~ — FEITO 13/12 (integração adicionada pelo Fernando).
   - Todas as entidades habilitadas (81) + sensores de banda (rx/tx) e de tempo ligado.
   - 3 automações novas (UI): equipamento UniFi offline, internet caiu, automação fora da rede / sem PoE (Nano, painéis, VOICESERVER, SoundSmart).
   - Seção "N1 Rede (UniFi)" na aba Sentinela.
 - [ ] Fernando: **trocar a senha do usuário homeassistant no UniFi** (foi escrita no chat) e atualizar na integração (Reconfigurar).
 - [ ] Fernando: **reconectar a unidade Y: (\\192.168.2.22\config) no VOICESERVER** — caiu; sem ela não edito os pacotes. Pendente depois: trocar n1_rede "pendente_unifi" → status real no sensor Sentinela status.
-- [x] 13/12: controles perigosos do UniFi desabilitados no HA (reiniciar, regenerar senha, portas, PoE). Mantidos: PoE e ciclo de energia da porta HUB (Nano). Ainda habilitados: liga/desliga das 4 redes Wi-Fi — NÃO colocar em painel de cliente.
+- [x] ~~Controles perigosos do UniFi desabilitados no HA~~ (13/12): reiniciar, regenerar senha, portas e PoE (26 entidades). Mantido o PoE da porta HUB (Nano).
+- [x] ~~Teste de reinício remoto do Nano pela porta HUB~~ (13/12, confirmado no local): PoE off 09:46 → on 09:48 → Zigbee de volta 09:51. Sentinela avisou PoE (66 s), volta e antena. Aprendizado: esperar ~30 s após o Zigbee voltar antes de comandar.
+- [ ] Decidir (Fernando): manter ou desabilitar o botão "Ciclo de energia" da porta HUB e o liga/desliga das 4 redes Wi-Fi (desligar a VOICE AUTOMACAO derruba o Wi-Fi da automação). NÃO colocar em painel de cliente.
+- [ ] **Paralelos piscam quando o Zigbee volta** (visto 13/12 09:51 na L.Sl.T.v.: ON/OFF 2x em 4 s). A sincronização principal+escravas lê estados velhos das teclas logo após a reconexão. Proposta: ignorar mudanças nos primeiros ~60 s após o Zigbee voltar e a transição de "indisponível". Aguardando ok do Fernando.
+- [ ] **Porta HUB desligada às 09:27 de 13/12 sem autor identificado** (Zigbee fora 116 s). Comando veio da interface do HA com o usuário admin, logo após a integração UniFi carregar; não foi o Claude (sem comandos entre 09:18 e 09:39); Fernando não mexeu. Ações:
+  - Fernando: criar um usuário admin separado para o Claude (ex.: voice.claude) com token próprio, para o registro separar Claude de pessoa.
+  - Fernando: revisar/encerrar a sessão admin do IP externo 189.112.16.14 (Perfil → Segurança).
 - [ ] Vigia do vigia: confirmar se o HASSIO é o 192.168.100.229. Depois disso, plano de heartbeat para aprovação.
 - [ ] Usuário MQTT "sentinela" somente leitura + ACL (o Fernando cria a senha).
 - [ ] Ping dos painéis como prova de vida. Fica dispensado se a integração Fully for feita.
