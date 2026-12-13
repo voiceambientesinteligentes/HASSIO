@@ -34,7 +34,7 @@ Atualizado em 13/12/2026. Marque [x] quando concluir e anote a data.
   - Seção "N1 Rede (UniFi)" na aba Sentinela.
 - [ ] Fernando: **trocar a senha do usuário homeassistant no UniFi** (foi escrita no chat) e atualizar na integração (Reconfigurar).
 - [ ] Fernando: **reconectar a unidade Y: (\\192.168.2.22\config) no VOICESERVER** — caiu; sem ela não edito os pacotes. Pendente depois: trocar n1_rede "pendente_unifi" → status real no sensor Sentinela status.
-- [ ] Wi-Fi: há 4 redes (Blueview 1000, VOICE ALEXA, VOICE AUTOMACAO, Visitantes FG). Botões "regenerar senha" do Wi-Fi e chaves de porta/PoE estão habilitados no HA: NÃO colocar em painel de cliente.
+- [x] 13/12: controles perigosos do UniFi desabilitados no HA (reiniciar, regenerar senha, portas, PoE). Mantidos: PoE e ciclo de energia da porta HUB (Nano). Ainda habilitados: liga/desliga das 4 redes Wi-Fi — NÃO colocar em painel de cliente.
 - [ ] Vigia do vigia: confirmar se o HASSIO é o 192.168.100.229. Depois disso, plano de heartbeat para aprovação.
 - [ ] Usuário MQTT "sentinela" somente leitura + ACL (o Fernando cria a senha).
 - [ ] Ping dos painéis como prova de vida. Fica dispensado se a integração Fully for feita.
