@@ -83,3 +83,6 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 
 ## Outros clientes (pausado)
 - [ ] Atualizações de A Curadoria, DameDream e HASSIO. A Curadoria segue a REGRA DO PORTÃO.
+- [x] ~~Painel 10": logo VOICE como protecao de tela (5 min) e papel de parede do Android~~ (13/12 11:39; imagem em /config/www/voice-casa/voice-protecao.jpg)
+- [ ] Antes de retirar o VOICESERVER: tirar device_tracker.voiceserver do Sentinela N1 e desativar/mover a tarefa semanal "Livro Blue View"
+- [ ] Opcional: esconder o cabecalho branco "Casa" do HA no painel 10" (kiosk-mode nao esta ocultando para o usuario do painel)
