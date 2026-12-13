@@ -100,6 +100,7 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 - [x] ~~Painel 4": Fernando troca o PIN do kiosk~~ (13/12 12:53)
 - [ ] Painel 4": REATIVAR o kiosk SO no final, quando o Fernando pedir (ele desativou em 13/12 12:53 apos trocar o PIN). Ao reativar: Enable Kiosk ON, sair das configuracoes, "Switch Kiosk Mode on?" YES, conferir Fully como Home; depois teste de reboot AVISADO e desligar a depuracao (adb). PIN fica com o Fernando.
 - [ ] Closet (Suite Master): configurar +1 emissor I.R. (pedido do Fernando 13/12 12:55) - cadastrar no HA, aprender os codigos e ligar a dashboard; IR/acionamento so com ordem explicita do Fernando
-- [ ] Painel 4" Suite Master (dashboard): ajustar o controlador do ar - o texto "TOQUE P/ DESLIGAR" fica em cima da barra/bolinha de arrastar (pedido do Fernando 13/12 12:56)
-- [ ] Painel 4" Suite Master (dashboard): faltam pontos de iluminacao (hoje a aba Suite mostra so "Luz" e "Cortineiro") - levantar com o Fernando quais circuitos faltam e incluir (13/12 12:56)
+- [x] ~~Painel 4" Suite Master (dashboard): ajustar o controlador do ar - o texto "TOQUE P/ DESLIGAR" fica em cima da barra/bolinha de arrastar (pedido do Fernando 13/12 12:56)~~ (13/12 13:19, card v1.2)
+- [x] ~~Painel 4" Suite Master (dashboard): faltam pontos de iluminacao (hoje a aba Suite mostra so "Luz" e "Cortineiro") - levantar com o Fernando quais circuitos faltam e incluir (13/12 12:56)~~ (13/12 13:19, nomes do Fernando aplicados)
+- [ ] Painel 4" Suite Master: vincular Pendente (switch.int_cab_esq_s_m_l1, Pend.S.M. Ausente) e Arandela (switch.int_cab_dir_s_m_l3) quando instalados; confirmar se o LED do Closet (Ld.Closet, int_clos_s_mm_l2) volta para a tela
 - [ ] Configurar os televisores da Sala de TV, Suite Master e Suite 6 no HA e nas dashboards (pedido do Fernando 13/12 12:56) - ligar/desligar/acionar TV so com ordem explicita do Fernando
