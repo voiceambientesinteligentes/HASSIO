@@ -2,6 +2,10 @@
 Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 
 ## Painéis (telas touch)
+- [ ] **Painel 10" Living: voltar sozinho após queda de energia + travar o tablet** (Fernando, 13/12)
+  - Fully: Launch on Boot, Keep Screen On, Auto Reload on Network Reconnect / Page Error, watchdog/restart after crash.
+  - Kiosk Mode (Fully PLUS, licença paga por aparelho — decisão/compra do Fernando): Fully como app Início "Sempre", PIN de saída (fica com o Fernando), Disable Status Bar/Home/Power, Lock Safe Mode.
+  - Teste: tirar o cabo PoE do painel ~10 s → deve voltar sozinho no VOICE Casa. Conferir alerta/volta no Sentinela.
 - [ ] **TESTE EFETIVO DOS 2 PAINÉIS: visual e funcional** (Fernando, 13/12)
   - Painel Living (Jeeston 10.1", Fully, VOICE Casa) e Panel S.M. (4", Fully, /panel-s-m/suite-master).
   - Visual: encaixe na tela, fundos, legibilidade, sem barras do HA/Android.
