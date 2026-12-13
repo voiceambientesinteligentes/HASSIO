@@ -95,3 +95,5 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
 - [ ] Painel 10": renomear entidades MQTT para "Painel Living - ..." e decidir uso da luz traseira (fixa ou por presenca via sensor de distancia)
 - [ ] Painel 10": depuracao (adb) ficou LIGADA e kiosk DESLIGADO a pedido do Fernando - desligar adb junto com a reativacao do kiosk
 - [ ] Painel 4" (Suite Master): Device ID do Fully = 47e353d9-910d53c6 (para comprar a licenca PLUS)
+- [ ] Painel 4": comprar licenca PLUS (Device ID 47e353d9-910d53c6) - marca d'agua aparece desde 13/12 12:37 (protecao de tela configurada)
+- [ ] Painel 4": apos licenca -> kiosk + Fully como Home + PIN (Fernando) + teste de reboot avisado + desligar depuracao
