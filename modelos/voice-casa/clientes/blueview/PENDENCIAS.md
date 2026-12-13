@@ -1,5 +1,5 @@
 # Blue View - Pendências do projeto
-Atualizado em 12/12/2026. Marque [x] quando concluir e anote a data.
+Atualizado em 13/12/2026. Marque [x] quando concluir e anote a data.
 
 ## Painéis (telas touch)
 - [ ] **Tela 4" Suíte Master (Panel_S.M.) via Fully Kiosk** — decidido pelo Fernando em 12/12. Responsável: Fernando, no aparelho.
@@ -22,15 +22,36 @@ Atualizado em 12/12/2026. Marque [x] quando concluir e anote a data.
 - [ ] "Apagar tudo" geral da Suíte (Suíte + Closet + Banheiro)? Hoje cada tela apaga só o próprio ambiente.
 
 ## Sentinela
-- [ ] N0/N1 Rede: integração UniFi Network.
+- [ ] **N0/N1 Rede: integração UniFi Network** — EM ANDAMENTO (13/12)
+  - Feito:
+    - usuário local `homeassistant` criado pelo Fernando no UniFi OS
+    - HA alcança o gateway 192.168.2.1:443
+  - 13/12 11:42 — 1ª tentativa no HA: "Falha ao conectar". No log, o UniFi respondeu **429 "login attempt limit"**: bloqueio temporário por excesso de tentativas, não é rede.
   - Fernando:
-    - lista dos equipamentos
-    - usuário local `homeassistant`: definir se é Site Admin ou View Only
-    - digitar a senha na integração
-    - dizer se há câmeras (Protect)
+    1. **Trocar a senha** do usuário `homeassistant` no UniFi, porque ela foi escrita no chat do projeto.
+    2. Conferir que o usuário é LOCAL ("Restrict to Local Access Only") e tem acesso ao UniFi Network (View Only recomendado).
+    3. Esperar ~15 min sem tentar e adicionar a integração UMA vez:
+       - Host 192.168.2.1, porta 443, SSL desmarcado, site default
+       - a senha ele mesmo digita
+    4. Dizer se há câmeras (Protect) e a lista de APs/switches. Se não souber, eu descubro pela integração.
+  - Claude, depois que entrar:
+    - rastrear só os equipamentos da automação: painéis, SMHUB Nano, VOICESERVER, 3 SoundSmart
+    - desligar o rastreamento de clientes/visitas
+    - Sentinela N0/N1: gateway/AP/switch offline, WAN caída, equipamento da automação fora da rede → push + Livro
+    - status da rede na aba Sentinela
 - [ ] Vigia do vigia: confirmar se o HASSIO é o 192.168.100.229. Depois disso, plano de heartbeat para aprovação.
 - [ ] Usuário MQTT "sentinela" somente leitura + ACL (o Fernando cria a senha).
 - [ ] Ping dos painéis como prova de vida. Fica dispensado se a integração Fully for feita.
+
+## Vitrine VOICE (dashboard /voice-vitrine)
+- [ ] Contatos da VOICE (WhatsApp, Instagram, site) e imagem do QR code.
+- [ ] Playlist da demo "Música" (URI do Spotify/Music Assistant em input_text.vitrine_musica). Sem ela, a demo só faz a luz.
+- [ ] Duração da demo: hoje 4 min. Confirmar.
+- [ ] Logo da VOICE (PNG/SVG branco). Hoje é a assinatura em texto.
+- [ ] Primeiro teste real das demos com o Fernando ("Receber visitas" → volta sozinho em 4 min).
+- [ ] Ideias, só com ok:
+  - vitrine como descanso de tela do Painel Living
+  - assinatura "VOICE" discreta no VOICE Casa e na Panel S.M.
 
 ## Streaming (em espera)
 - [ ] Teste silencioso na SoundSmart 9E67; SoundCloud e rádio.
