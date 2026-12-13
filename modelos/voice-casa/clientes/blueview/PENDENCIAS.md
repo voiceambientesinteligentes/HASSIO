@@ -90,3 +90,4 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
   - No PC (admin) o cabecalho some; no painel (USER BlueView, Fully) ainda nao confirmado / seguia aparecendo
   - Proximos passos: conferir no painel com adb (cache do WebView do Fully, versao do kiosk-mode carregada, usuario logado); alternativa: ?kiosk na Start URL do Fully
 - [ ] Painel 10": luz traseira (LED) + MQTT embarcado do painel - descobrir como acionar (apps do fabricante "Multifunctionclock"/"smt-test"?) e expor no HA via MQTT. Precisa depuracao religada pelo Fernando.
+- [ ] Painel 10": REATIVAR o Kiosk Mode do Fully - SO quando o Fernando pedir (13/12 12:08 ele desligou e pediu para nao reativar ainda, pode haver outras alteracoes). Ao reativar: Enable Kiosk Mode -> sair do Settings -> "Switch Kiosk Mode on?" YES -> Fully como Home padrao; conferir Home/Recentes/barra, 3 appops allow + appops write-settings, acessibilidade; depois desligar depuracao.
