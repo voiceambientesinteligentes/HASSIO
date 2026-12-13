@@ -8,6 +8,7 @@ Atualizado em 13/12/2026. Resolvidas ficam [x] e ~~riscadas~~, com a data.
   - 13/12 10:00: Kiosk Mode ligado (Status Bar, Volume, Home, Context Menus, Other Apps); acessibilidade, alarmes e "exibir sobre outros apps" concedidos ao Fully. PIN padrão 1234 → Fernando trocar.
   - Teste: tirar o cabo PoE do painel ~10 s → deve voltar sozinho no VOICE Casa. Conferir alerta/volta no Sentinela.
   - Depois: o 10" também tem o app Home Assistant instalado → desinstalar se não for usado.
+  - [ ] **Comprar licença Fully PLUS** (Fernando): 1 por aparelho, pagamento único, vinculada ao Device ID. Sem ela aparece "Please Get a License" sobre o VOICE Casa. Blue View = 2 (Living 10" + Panel S.M. 4").
 - [ ] **TESTE EFETIVO DOS 2 PAINÉIS: visual e funcional** (Fernando, 13/12)
   - Painel Living (Jeeston 10.1", Fully, VOICE Casa) e Panel S.M. (4", Fully, /panel-s-m/suite-master).
   - Visual: encaixe na tela, fundos, legibilidade, sem barras do HA/Android.
