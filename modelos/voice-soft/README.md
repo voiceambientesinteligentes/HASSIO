@@ -1,4 +1,4 @@
-# VOICE Soft (v1.0)
+# VOICE Soft (v1.1)
 
 Versão visual "soft UI" (neumorfismo), feita a partir de duas referências do Instagram
 (login "softest" claro/escuro e o painel "Lull" com widgets líquidos):
@@ -22,5 +22,5 @@ aparece o selo "DEMONSTRAÇÃO"). Em cliente real use `demo: false`.
 ## Arquivos
 
 - `www/voice-soft/voice-soft-card.js` → copiar para `/config/www/voice-soft/`.
-- Recurso: `/local/voice-soft/voice-soft-card.js?v=1.0` (JavaScript module).
+- Recurso: `/local/voice-soft/voice-soft-card.js?v=1.1` (JavaScript module).
 - `dashboard-demo.json` → dashboard de demonstração (7 ambientes falsos, endereço `voice-soft`).

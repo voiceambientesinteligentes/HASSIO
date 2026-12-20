@@ -1,5 +1,5 @@
 /*
- * VOICE Soft · v1.0
+ * VOICE Soft · v1.1
  * Card próprio no estilo "soft UI" (neumorfismo): superfície única cinza-sálvia, sombras suaves,
  * um só laranja de destaque, modo claro e escuro, widgets "líquidos".
  *
@@ -256,6 +256,21 @@ const VS_ICON = {
 };
 const vsI = (n) => `<svg viewBox="0 0 24 24">${VS_ICON[n]}</svg>`;
 
+/* atualiza o DOM existente para ficar igual ao novo HTML, mexendo só no que mudou */
+function vsMorph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b.cloneNode(true)); return; }
+  if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeType !== 1) return;
+  for (const at of Array.from(a.attributes)) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of Array.from(b.attributes)) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  vsMorphKids(a, b);
+}
+function vsMorphKids(a, b) {
+  const ak = Array.from(a.childNodes), bk = Array.from(b.childNodes);
+  bk.forEach((n, i) => { if (ak[i]) vsMorph(ak[i], n); else a.appendChild(n.cloneNode(true)); });
+  for (let i = bk.length; i < ak.length; i++) ak[i].remove();
+}
+
 class VoiceSoftCard extends HTMLElement {
   setConfig(config) {
     if (!config || !Array.isArray(config.rooms) || !config.rooms.length) throw new Error("voice-soft-card: informe rooms: [...] na configuração do card");
@@ -402,8 +417,10 @@ class VoiceSoftCard extends HTMLElement {
         const dim = !!(st && st.entity_id.startsWith("light.") && (st.attributes.supported_color_modes || ["brightness"]).some((m) => m !== "onoff"));
         const id = `${r.id}:${j}`;
         let bri = dim && st.attributes.brightness != null ? Math.max(1, Math.round(st.attributes.brightness / 2.55)) : 100;
-        if (s.ovr && s.ovr.id === id) bri = s.ovr.v;
-        s.lights.push({ id, name: l.name, icon: l.icon || "mdi:lightbulb-outline", group: l.group || "", room: r.id, entity: l.entity || null, linked: !!st, dim, on: !!(st && st.state === "on"), bri });
+        let on = !!(st && st.state === "on");
+        const hl = this._held(id, on && bri);
+        if (hl != null) { bri = hl; on = true; }
+        s.lights.push({ id, name: l.name, icon: l.icon || "mdi:lightbulb-outline", group: l.group || "", room: r.id, entity: l.entity || null, linked: !!st, dim, on, bri });
       });
       (r.extras || []).forEach((x, j) => {
         const st = this._st(x.entity);
@@ -413,7 +430,8 @@ class VoiceSoftCard extends HTMLElement {
       acs.forEach((ac, k) => {
         const cl = this._st(ac.entity), a = cl ? cl.attributes : {};
         let target = a.temperature != null ? a.temperature : 22;
-        if (s.ovr && s.ovr.id === "clima:" + ac.entity) target = s.ovr.v;
+        const ht = this._held("clima:" + ac.entity, target);
+        if (ht != null) target = ht;
         s.climates.push({ id: ac.entity, k, name: ac.name || "Ar", room: r.id, linked: !!cl, on: !!(cl && !["off", "unavailable"].includes(cl.state)), target, hvac: cl ? cl.state : "off",
           min: a.min_temp != null ? a.min_temp : 16, max: a.max_temp != null ? a.max_temp : 30, step: a.target_temp_step || 1,
           modes: VS_ORDER.filter((m) => (a.hvac_modes || []).includes(m)).filter((m, i, arr) => !(m === "heat_cool" && arr.includes("auto"))) });
@@ -421,11 +439,21 @@ class VoiceSoftCard extends HTMLElement {
       if (r.media) {
         const mp = this._st(r.media), a = mp ? mp.attributes : {};
         let vol = a.volume_level != null ? Math.round(a.volume_level * 100) : 0;
-        if (s.ovr && s.ovr.id === "vol:" + r.media) vol = s.ovr.v;
+        const hv = this._held("vol:" + r.media, vol);
+        if (hv != null) vol = hv;
         s.media.push({ id: r.media, room: r.id, name: r.media_name || "Som Invisible", linked: !!mp, playing: !!(mp && mp.state === "playing"), vol,
           title: a.media_title || (mp ? (mp.state === "playing" ? "Tocando" : "Pausado") : "—"), artist: a.media_artist || a.media_album_name || "" });
       }
     });
+  }
+
+  /* valor escolhido no arraste fica valendo até o HA confirmar (ou 5 s), para o controle não "voltar" */
+  _hold(k, v) { (this._s.hold = this._s.hold || {})[k] = { v, t: Date.now() + 5000 }; }
+  _held(k, real) {
+    const h = this._s.hold && this._s.hold[k];
+    if (!h) return null;
+    if (Date.now() > h.t || (real != null && real !== false && Math.abs(real - h.v) <= 1)) { delete this._s.hold[k]; return null; }
+    return h.v;
   }
 
   /* ---------- utilidades ---------- */
@@ -441,6 +469,7 @@ class VoiceSoftCard extends HTMLElement {
   }
   _greet() { const h = new Date().getHours(); return h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
   _onoff(ents, on) {
+    this._s.hold = {};
     const by = {};
     ents.filter(Boolean).forEach((e) => { const d = e.split(".")[0]; (by[d] = by[d] || []).push(e); });
     Object.entries(by).forEach(([d, list]) => this._call(["light", "switch", "fan", "input_boolean"].includes(d) ? d : "homeassistant", on ? "turn_on" : "turn_off", { entity_id: list }));
@@ -477,10 +506,21 @@ class VoiceSoftCard extends HTMLElement {
     this._root.classList.toggle("dark", dark);
     this._root.classList.toggle("inroom", !!room);
     const demo = this._demoOn && this._ents().some((e) => this._isDemo(e));
-    this._root.innerHTML = `<div class="grid">
+    const key = `${s.view}${s.view === "sala" ? s.i : s.zone}`;
+    const html = `<div class="grid">
       <div class="col">${this._side(dark)}</div>
-      <div class="col fade" data-k="${s.view}${s.i}">${room ? this._room(room) : this._casa()}</div>
+      <div class="col${key !== this._key ? " fade" : ""}">${room ? this._room(room) : this._casa()}</div>
     </div>${demo ? '<div class="demo">DEMONSTRAÇÃO</div>' : ""}`;
+    if (key !== this._key || !this._root.firstElementChild) {
+      // troca de tela (ambiente/casa): redesenha com a transição suave
+      this._key = key;
+      this._root.innerHTML = html;
+    } else {
+      // mesma tela: só atualiza o que mudou, sem piscar nem reiniciar animações
+      const t = document.createElement("template");
+      t.innerHTML = html;
+      vsMorphKids(this._root, t.content);
+    }
     this._fit();
   }
 
@@ -660,22 +700,22 @@ class VoiceSoftCard extends HTMLElement {
     const apply = (p, final) => {
       if (knob && knob.dataset.knob === "luz") {
         val = Math.max(1, Math.round(p * 100));
-        if (final) { const ents = this._ls(room.id).filter((l) => l.dim).map((l) => l.entity); if (ents.length) this._call("light", "turn_on", { entity_id: ents, brightness_pct: val }); }
+        if (final) { const ls = this._ls(room.id).filter((l) => l.dim); ls.forEach((l) => this._hold(l.id, val)); if (ls.length) this._call("light", "turn_on", { entity_id: ls.map((l) => l.entity), brightness_pct: val }); }
         else this._livKnob(knob, p, val, "%");
       } else if (knob && knob.dataset.knob === "clima") {
         const c = this._cl(room.id); if (!c) return;
         val = Math.round((c.min + p * (c.max - c.min)) / c.step) * c.step;
-        if (final) { this._call("climate", "set_temperature", { entity_id: c.id, temperature: val }); s.ovr = null; }
+        if (final) { this._hold("clima:" + c.id, val); this._call("climate", "set_temperature", { entity_id: c.id, temperature: val }); }
         else this._livKnob(knob, (val - c.min) / (c.max - c.min), this._f(val), "°");
       } else if (tube) {
         val = Math.max(1, Math.round(p * 100));
         const l = s.lights.find((x) => x.id === tube.dataset.tube);
-        if (final) { if (l) this._call("light", "turn_on", { entity_id: l.entity, brightness_pct: val }); }
+        if (final) { if (l) { this._hold(l.id, val); this._call("light", "turn_on", { entity_id: l.entity, brightness_pct: val }); } }
         else { tube.classList.remove("off"); tube.querySelector(".fill").style.height = `calc(${val}% - 8px)`; const pc = tube.parentElement.querySelector(".pct"); if (pc) pc.innerHTML = `${val}<small>%</small>`; }
       } else if (bar) {
         val = Math.round(p * 100);
         const m = s.media.find((x) => x.room === room.id);
-        if (final) { if (m) this._call("media_player", "volume_set", { entity_id: m.id, volume_level: val / 100 }); }
+        if (final) { if (m) { this._hold("vol:" + m.id, val); this._call("media_player", "volume_set", { entity_id: m.id, volume_level: val / 100 }); } }
         else { bar.querySelector(".fill").style.width = `calc(${val}% - 6px)`; const b = bar.parentElement.querySelector("b"); if (b) b.textContent = val; }
       }
     };
@@ -695,6 +735,7 @@ class VoiceSoftCard extends HTMLElement {
         apply(calc(ev), true);
         this._dragging = false;
         setTimeout(() => this._render(), 60);
+        setTimeout(() => this._queue(), 5200);
       } else if (tube) {
         const l = s.lights.find((x) => x.id === tube.dataset.tube);
         if (l) this._onoff([l.entity], !l.on);
