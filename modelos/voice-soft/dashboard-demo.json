@@ -1,0 +1,71 @@
+{
+  "kiosk_mode": { "hide_header": true },
+  "views": [
+    {
+      "title": "Soft",
+      "path": "casa",
+      "type": "panel",
+      "icon": "mdi:circle-opacity",
+      "cards": [
+        {
+          "type": "custom:voice-soft-card",
+          "brand": "VOICE · SOFT",
+          "name": "Fernando",
+          "theme": "auto",
+          "demo": true,
+          "scenes": [
+            { "name": "Chegar", "sub": "boas-vindas", "icon": "mdi:home-import-outline" },
+            { "name": "Jantar", "sub": "luz baixa", "icon": "mdi:silverware-fork-knife" },
+            { "name": "Cinema", "sub": "TV + som", "icon": "mdi:movie-open-outline" },
+            { "name": "Dormir", "sub": "tudo off", "icon": "mdi:weather-night" }
+          ],
+          "rooms": [
+            { "id": "living", "name": "Living", "zone": "social",
+              "climate": "climate.vs_living", "media": "media_player.vs_living", "humidity_sensor": "sensor.vs_living_hum",
+              "lights": [
+                { "name": "Sanca", "icon": "mdi:led-strip-variant", "entity": "light.vs_living_sanca" },
+                { "name": "Spots", "icon": "mdi:spotlight-beam", "entity": "light.vs_living_spots" },
+                { "name": "Nichos", "icon": "mdi:wall-sconce-flat-outline", "entity": "light.vs_living_nichos" }
+              ],
+              "extras": [ { "name": "Cortina", "icon": "mdi:curtains", "entity": "switch.vs_living_cortina", "on_label": "aberta", "off_label": "fechada" } ] },
+            { "id": "jantar", "name": "Jantar", "zone": "social", "climate": "climate.vs_jantar",
+              "lights": [
+                { "name": "Lustre", "icon": "mdi:chandelier", "entity": "light.vs_jantar_lustre" },
+                { "name": "Sanca", "icon": "mdi:led-strip-variant", "entity": "light.vs_jantar_sanca" }
+              ] },
+            { "id": "gourmet", "name": "Gourmet", "zone": "social", "media": "media_player.vs_gourmet",
+              "lights": [
+                { "name": "Pendentes", "icon": "mdi:ceiling-light-multiple-outline", "entity": "light.vs_gourmet_pend" },
+                { "name": "Bancada", "icon": "mdi:led-strip-variant", "entity": "light.vs_gourmet_bancada" },
+                { "name": "Adega", "icon": "mdi:glass-wine", "entity": "switch.vs_gourmet_adega" }
+              ] },
+            { "id": "cozinha", "name": "Cozinha", "zone": "servico",
+              "lights": [
+                { "name": "Luz", "icon": "mdi:ceiling-light-outline", "entity": "switch.vs_cozinha_luz" },
+                { "name": "Bancada", "icon": "mdi:led-strip-variant", "entity": "switch.vs_cozinha_bancada" }
+              ] },
+            { "id": "master", "name": "Suíte Master", "zone": "intima",
+              "climate": "climate.vs_master", "media": "media_player.vs_master",
+              "lights": [
+                { "group": "Suíte", "name": "Teto", "icon": "mdi:ceiling-light-outline", "entity": "light.vs_master_teto" },
+                { "group": "Suíte", "name": "Cabeceira", "icon": "mdi:wall-sconce-flat-outline", "entity": "light.vs_master_cab" },
+                { "group": "Suíte", "name": "Cortineiro", "icon": "mdi:led-strip-variant", "entity": "light.vs_master_cort" },
+                { "group": "Banho", "name": "Espelho", "icon": "mdi:mirror", "entity": "light.vs_master_espelho" }
+              ],
+              "extras": [ { "name": "TV (flap)", "icon": "mdi:television", "entity": "switch.vs_master_flap", "on_label": "aberto", "off_label": "fechado" } ] },
+            { "id": "suite06", "name": "Suíte 06", "zone": "intima", "climate": "climate.vs_s06",
+              "lights": [
+                { "name": "Luz", "icon": "mdi:ceiling-light-outline", "entity": "switch.vs_s06_luz" },
+                { "name": "Cabeceira", "icon": "mdi:wall-sconce-flat-outline", "entity": "switch.vs_s06_cab" }
+              ] },
+            { "id": "office", "name": "Home Office", "zone": "intima", "climate": "climate.vs_office",
+              "lights": [
+                { "name": "Teto", "icon": "mdi:ceiling-light-outline", "entity": "light.vs_office_teto" },
+                { "name": "Mesa", "icon": "mdi:desk-lamp", "entity": "light.vs_office_mesa" }
+              ] }
+          ]
+        }
+      ]
+    }
+  ]
+}
