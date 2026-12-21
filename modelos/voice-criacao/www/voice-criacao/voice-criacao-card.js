@@ -1,5 +1,5 @@
 /*
- * VOICE · Criação  v1.1  ("a casa que fala")
+ * VOICE · Criação  v1.1.1  ("a casa que fala")
  * Visual original da VOICE, sem referência externa.
  *
  * Ideia: em vez de botões e ícones, a casa se descreve numa FRASE. As palavras coloridas são vivas:
@@ -29,7 +29,7 @@
  * effects: false desliga os efeitos (tablet fraco).
  */
 
-const VC_VERSION = "1.1";
+const VC_VERSION = "1.1.1";
 
 /* pares de fontes do Google (título serifado + texto sem serifa) */
 const VC_FONTS = {
@@ -697,6 +697,8 @@ class VoiceCriacaoCard extends HTMLElement {
       const to = +sp.dataset.n, suf = sp.dataset.suf, t0 = performance.now() + (+sp.style.getPropertyValue("--i")) * 28;
       const step = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / 900)); sp.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
+      /* garantia: se a aba estiver em segundo plano (sem animação), mostra o valor final */
+      setTimeout(() => { sp.textContent = to + suf; }, 1300 + (+sp.style.getPropertyValue("--i")) * 28);
     });
   }
   _sparkles() {
