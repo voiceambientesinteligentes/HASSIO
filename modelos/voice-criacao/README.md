@@ -64,7 +64,7 @@ Opções novas, todas opcionais:
 ## Arquivos
 
 - `www/voice-criacao/voice-criacao-card.js` → copiar para `/config/www/voice-criacao/`.
-- Recurso: `/local/voice-criacao/voice-criacao-card.js?v=1.1.1` (JavaScript module).
+- Recurso: `/local/voice-criacao/voice-criacao-card.js?v=1.1.2` (JavaScript module).
 - `dashboard-demo.json` → dashboard de demonstração (7 ambientes falsos), endereço sugerido `voice-criacao`.
 
 Instalado no HA da casa: dashboard /voice-criacao (demonstração).
