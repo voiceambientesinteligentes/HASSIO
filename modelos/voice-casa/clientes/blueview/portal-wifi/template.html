@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316">
+<title>VOICE Signature · Wi-Fi do Decorado Blue View</title>
+<!--
+  Portal de captura (Guest Hotspot UniFi) · Decorado Blue View
+  Página autocontida: imagens embutidas e sem fontes ou scripts externos,
+  porque antes de liberar a rede o visitante não alcança a internet.
+  O botão "Acessar o Wi-Fi" chama conectar(), que pede ao HA (integração
+  voice_portal) para liberar o aparelho no UniFi. Aberta fora do portal, só simula.
+-->
+<style>
+  :root{
+    --bg:#121316; --card:rgba(22,23,27,.78); --line:rgba(255,255,255,.10);
+    --txt:#ECECEE; --sub:#A9AAB0; --muted:#7D7E85; --accent:#C9A86A; --accent-2:#E3C98F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:inherit}
+
+  /* ---------- Abertura ---------- */
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;
+    justify-content:space-between;padding:28px 22px 26px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;
+    background:url("{{BG}}") center/cover no-repeat;transform:scale(1.04);
+    animation:drift 24s ease-in-out infinite alternate}
+  .hero::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(18,19,22,.55) 0%,rgba(18,19,22,.35) 35%,rgba(18,19,22,.88) 72%,var(--bg) 100%)}
+  .hero>*{position:relative;z-index:1}
+  @keyframes drift{from{transform:scale(1.04) translateX(0)}to{transform:scale(1.10) translateX(-2%)}}
+  @media (prefers-reduced-motion:reduce){.hero::before{animation:none}}
+
+  .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+  .wifi{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);
+    border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .wifi i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+
+  .marca{max-width:520px;width:100%;margin:0 auto;text-align:center}
+  .marca img{width:min(78vw,360px);height:auto;display:block;margin:0 auto 22px;
+    filter:drop-shadow(0 6px 24px rgba(0,0,0,.55))}
+  .marca h1{font-size:clamp(24px,6.4vw,34px);font-weight:300;letter-spacing:.01em;line-height:1.2}
+  .marca h1 b{font-weight:600;color:var(--accent-2)}
+  .marca p{margin-top:12px;color:var(--sub);font-size:15.5px}
+
+  .acoes{max-width:520px;width:100%;margin:0 auto;display:grid;gap:12px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;
+    border-radius:14px;border:0;font:inherit;font-size:16.5px;font-weight:600;letter-spacing:.02em;
+    cursor:pointer;text-decoration:none;transition:transform .12s ease,filter .2s ease}
+  .btn:active{transform:scale(.985)}
+  .btn-ouro{background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#17130B;
+    box-shadow:0 10px 28px rgba(201,168,106,.28)}
+  .btn-ouro:hover{filter:brightness(1.06)}
+  .btn-linha{background:rgba(255,255,255,.04);color:var(--txt);border:1px solid var(--line)}
+  .btn svg{width:20px;height:20px;flex:none}
+  .aviso{font-size:12px;color:var(--muted);text-align:center}
+
+  /* ---------- Conteúdo ---------- */
+  main{max-width:560px;margin:0 auto;padding:8px 22px 40px}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  section:first-child{border-top:0}
+  .rotulo{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  h2{font-size:23px;font-weight:400;line-height:1.3;margin:8px 0 12px}
+  h2 b{font-weight:600}
+  .lead{color:var(--sub);font-size:15.5px}
+
+  .grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px}
+  .item svg{width:26px;height:26px;color:var(--accent-2);margin-bottom:10px}
+  .item h3{font-size:14.5px;font-weight:600}
+  .item p{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.4}
+
+  .passos{list-style:none;margin-top:18px;display:grid;gap:12px;counter-reset:p}
+  .passos li{display:flex;gap:14px;align-items:flex-start;counter-increment:p}
+  .passos li::before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;
+    display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--accent-2);
+    border:1px solid rgba(201,168,106,.45)}
+  .passos b{display:block;font-size:15px;font-weight:600}
+  .passos span{font-size:13.5px;color:var(--sub)}
+
+  .fim{text-align:center}
+  .fim .acoes{margin-top:20px}
+  footer{padding:26px 22px 36px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+  footer img{width:120px;opacity:.65;display:block;margin:0 auto 10px}
+
+  /* ---------- Estado "conectando" ---------- */
+  .btn[aria-busy="true"]{pointer-events:none;filter:saturate(.6) brightness(.9)}
+  .btn[aria-busy="true"] .rot{display:none}
+  .btn .gir{display:none;width:18px;height:18px;border-radius:50%;border:2px solid rgba(23,19,11,.35);
+    border-top-color:#17130B;animation:gira .8s linear infinite}
+  .btn[aria-busy="true"] .gir{display:inline-block}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .msg{display:none;font-size:13.5px;text-align:center;color:var(--accent-2)}
+  .msg.on{display:block}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="topo">
+    <span>Decorado Blue View</span>
+    <span class="wifi"><i></i>Wi-Fi visitante</span>
+  </div>
+
+  <div class="marca">
+    <img src="{{LOGO}}" alt="VOICE Signature">
+    <h1>Seja bem-vindo ao ambiente que <b>responde a você</b>.</h1>
+    <p>Este apartamento foi automatizado pela VOICE. Luz, clima, cortinas, som e TV trabalham juntos, por toque, por voz ou pelo celular.</p>
+  </div>
+
+  <div class="acoes">
+    <button class="btn btn-ouro js-conectar" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+      <span class="rot">Acessar o Wi-Fi</span><span class="gir"></span>
+    </button>
+    <a class="btn btn-linha" href="#conheca">Conhecer a VOICE</a>
+    <p class="msg js-msg" role="status"></p>
+    <p class="aviso">Acesso gratuito para visitantes do decorado.</p>
+  </div>
+</header>
+
+<main>
+  <section id="conheca">
+    <span class="rotulo">Quem somos</span>
+    <h2>A <b>VOICE</b> transforma ambientes em experiências.</h2>
+    <p class="lead">Projetamos e instalamos automação residencial e corporativa sob medida: tudo integrado em uma única plataforma, com acabamento discreto e uma tela feita para cada projeto: casas, apartamentos, escritórios e espaços comerciais.</p>
+
+    <div class="grade">
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>
+        <h3>Iluminação</h3><p>Cenas para cada momento, com um toque.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+        <h3>Climatização</h3><p>Cada ambiente na temperatura ideal.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18M5 3v18M19 3v18M9 3v14M15 3v14"/></svg>
+        <h3>Cortinas</h3><p>Luz natural e privacidade sob controle.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <h3>Som e vídeo</h3><p>Música em cada ambiente e TV integrada.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>
+        <h3>Comando de voz</h3><p>Fale e o ambiente obedece.</p>
+      </div>
+      <div class="item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <h3>Segurança</h3><p>O sistema se monitora e avisa você.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="rotulo">Experimente agora</span>
+    <h2>Controle este decorado <b>pelo seu celular</b>.</h2>
+    <p class="lead">Depois de entrar no Wi-Fi, você pode testar a automação do apartamento na palma da mão.</p>
+    <ol class="passos">
+      <li><div><b>Acesse o Wi-Fi</b><span>Toque no botão abaixo para liberar a internet.</span></div></li>
+      <li><div><b>Abra a experiência VOICE</b><span>Você recebe o acesso ao painel do decorado.</span></div></li>
+      <li><div><b>Sinta a diferença</b><span>Acenda luzes, ajuste o clima e crie cenas em cada ambiente.</span></div></li>
+    </ol>
+  </section>
+
+  <section class="fim">
+    <span class="rotulo">Gostou?</span>
+    <h2>Leve essa experiência <b>para o seu espaço</b>.</h2>
+    <p class="lead">Casa, apartamento, escritório ou empresa: fale com a VOICE e receba um projeto sob medida.</p>
+    <div class="acoes">
+      <button class="btn btn-ouro js-conectar" type="button">
+        <span class="rot">Acessar o Wi-Fi</span><span class="gir"></span>
+      </button>
+      <a class="btn btn-linha" href="https://monocard.me/voice-ambientes-inteligentes" target="_blank" rel="noopener">Falar com a VOICE</a>
+      <p class="aviso">O contato abre depois que você estiver conectado.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img src="{{LOGO}}" alt="">
+  VOICE Ambientes Inteligentes · Automação do Decorado Blue View
+</footer>
+
+<script>
+  /*
+   * conectar(): ponto de integração com o UniFi Guest Hotspot.
+   * Próxima etapa: trocar o corpo desta função pela autorização do UniFi
+   * (portal personalizado ou servidor de portal externo) e, depois de
+   * liberado, levar o visitante à experiência de automação.
+   */
+  var q = new URLSearchParams(location.search);
+  var APOS = '{{APOS_CONECTAR}}';
+  if (APOS.indexOf('{{') === 0) APOS = '';
+  var botoes = document.querySelectorAll('.js-conectar');
+  var msgs = document.querySelectorAll('.js-msg');
+
+  function aviso(txt){ msgs.forEach(function(m){ m.textContent = txt; m.classList.add('on'); }); }
+  function ocupado(sim){ botoes.forEach(function(b){ sim ? b.setAttribute('aria-busy','true') : b.removeAttribute('aria-busy'); }); }
+
+  function conectado(){
+    botoes.forEach(function(b){ b.querySelector('.rot').textContent = 'Conectado'; b.disabled = true; });
+    aviso('Pronto! Você já está conectado ao Wi-Fi.');
+    var destino = APOS || q.get('url');
+    if (destino && /^https?:\/\//.test(destino)) setTimeout(function(){ location.href = destino; }, 2500);
+  }
+
+  function conectar(){
+    var mac = q.get('id');
+    ocupado(true);
+    if (!mac) { // aberta fora do portal (prévia)
+      setTimeout(function(){ ocupado(false); aviso('Prévia: aqui o visitante será conectado à rede.'); }, 1200);
+      return;
+    }
+    fetch('/api/voice_portal/conectar', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ id: mac, ap: q.get('ap'), ssid: q.get('ssid') })
+    }).then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+      .then(function(d){
+        ocupado(false);
+        if (d.ok) conectado();
+        else aviso('Não foi possível conectar agora. Tente de novo em alguns segundos.');
+      })
+      .catch(function(){ ocupado(false); aviso('Não foi possível conectar agora. Tente de novo em alguns segundos.'); });
+  }
+  document.querySelectorAll('.js-conectar').forEach(function(b){
+    b.addEventListener('click', conectar);
+  });
+</script>
+</body>
+</html>
