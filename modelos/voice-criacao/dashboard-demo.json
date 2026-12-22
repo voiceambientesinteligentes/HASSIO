@@ -1,0 +1,217 @@
+{
+ "kiosk_mode": {
+  "hide_header": true
+ },
+ "views": [
+  {
+   "title": "Criação",
+   "path": "casa",
+   "type": "panel",
+   "icon": "mdi:creation",
+   "cards": [
+    {
+     "type": "custom:voice-criacao-card",
+     "brand": "VOICE",
+     "name": "Fernando",
+     "demo": true,
+     "scenes": [
+      {
+       "name": "Bom dia",
+       "at": "06:45"
+      },
+      {
+       "name": "Chegar",
+       "at": "18:30"
+      },
+      {
+       "name": "Jantar",
+       "at": "20:00"
+      },
+      {
+       "name": "Cinema",
+       "at": "21:30"
+      },
+      {
+       "name": "Dormir",
+       "at": "23:30"
+      }
+     ],
+     "rooms": [
+      {
+       "id": "living",
+       "name": "Living",
+       "zone": "social",
+       "climate": "climate.vc_living",
+       "media": "media_player.vc_living",
+       "humidity_sensor": "sensor.vc_living_hum",
+       "lights": [
+        {
+         "name": "Sanca",
+         "icon": "mdi:led-strip-variant",
+         "entity": "light.vc_living_sanca"
+        },
+        {
+         "name": "Spots",
+         "icon": "mdi:spotlight-beam",
+         "entity": "light.vc_living_spots"
+        },
+        {
+         "name": "Nichos",
+         "icon": "mdi:wall-sconce-flat-outline",
+         "entity": "light.vc_living_nichos"
+        }
+       ],
+       "extras": [
+        {
+         "name": "Cortina",
+         "icon": "mdi:curtains",
+         "entity": "switch.vc_living_cortina",
+         "on_label": "aberta",
+         "off_label": "fechada"
+        }
+       ]
+      },
+      {
+       "id": "jantar",
+       "name": "Jantar",
+       "zone": "social",
+       "climate": "climate.vc_jantar",
+       "lights": [
+        {
+         "name": "Lustre",
+         "icon": "mdi:chandelier",
+         "entity": "light.vc_jantar_lustre"
+        },
+        {
+         "name": "Sanca",
+         "icon": "mdi:led-strip-variant",
+         "entity": "light.vc_jantar_sanca"
+        }
+       ]
+      },
+      {
+       "id": "gourmet",
+       "name": "Gourmet",
+       "zone": "social",
+       "media": "media_player.vc_gourmet",
+       "lights": [
+        {
+         "name": "Pendentes",
+         "icon": "mdi:ceiling-light-multiple-outline",
+         "entity": "light.vc_gourmet_pend"
+        },
+        {
+         "name": "Bancada",
+         "icon": "mdi:led-strip-variant",
+         "entity": "light.vc_gourmet_bancada"
+        },
+        {
+         "name": "Adega",
+         "icon": "mdi:glass-wine",
+         "entity": "switch.vc_gourmet_adega"
+        }
+       ]
+      },
+      {
+       "id": "cozinha",
+       "name": "Cozinha",
+       "zone": "servico",
+       "lights": [
+        {
+         "name": "Luz",
+         "icon": "mdi:ceiling-light-outline",
+         "entity": "switch.vc_cozinha_luz"
+        },
+        {
+         "name": "Bancada",
+         "icon": "mdi:led-strip-variant",
+         "entity": "switch.vc_cozinha_bancada"
+        }
+       ]
+      },
+      {
+       "id": "master",
+       "name": "Suíte Master",
+       "zone": "intima",
+       "climate": "climate.vc_master",
+       "media": "media_player.vc_master",
+       "lights": [
+        {
+         "group": "Suíte",
+         "name": "Teto",
+         "icon": "mdi:ceiling-light-outline",
+         "entity": "light.vc_master_teto"
+        },
+        {
+         "group": "Suíte",
+         "name": "Cabeceira",
+         "icon": "mdi:wall-sconce-flat-outline",
+         "entity": "light.vc_master_cab"
+        },
+        {
+         "group": "Suíte",
+         "name": "Cortineiro",
+         "icon": "mdi:led-strip-variant",
+         "entity": "light.vc_master_cort"
+        },
+        {
+         "group": "Banho",
+         "name": "Espelho",
+         "icon": "mdi:mirror",
+         "entity": "light.vc_master_espelho"
+        }
+       ],
+       "extras": [
+        {
+         "name": "TV (flap)",
+         "icon": "mdi:television",
+         "entity": "switch.vc_master_flap",
+         "on_label": "aberto",
+         "off_label": "fechado"
+        }
+       ]
+      },
+      {
+       "id": "suite06",
+       "name": "Suíte 06",
+       "zone": "intima",
+       "climate": "climate.vc_s06",
+       "lights": [
+        {
+         "name": "Luz",
+         "icon": "mdi:ceiling-light-outline",
+         "entity": "switch.vc_s06_luz"
+        },
+        {
+         "name": "Cabeceira",
+         "icon": "mdi:wall-sconce-flat-outline",
+         "entity": "switch.vc_s06_cab"
+        }
+       ]
+      },
+      {
+       "id": "office",
+       "name": "Home Office",
+       "zone": "intima",
+       "climate": "climate.vc_office",
+       "lights": [
+        {
+         "name": "Teto",
+         "icon": "mdi:ceiling-light-outline",
+         "entity": "light.vc_office_teto"
+        },
+        {
+         "name": "Mesa",
+         "icon": "mdi:desk-lamp",
+         "entity": "light.vc_office_mesa"
+        }
+       ]
+      }
+     ],
+     "sky": "auto",
+     "weather": "weather.vc_casa"
+    }
+   ]
+  }
+ ]
+}
