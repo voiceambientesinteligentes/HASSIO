@@ -21,6 +21,6 @@ Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2` a V.3 em `/v3` a V.3.1 em `
 
 - `entrar.js`: quando a pessoa chega pelo portal do UniFi (`?id=<MAC>`), o toque no power pede a liberação da internet. Sem o `id`, não faz nada.
 - Na janela de Wi-Fi do Android, que fecha sozinha quando a internet é liberada, o `entrar.js` espera 40 s com contagem à vista (`PASSEIO`). Tocar no aviso ou no WhatsApp libera na hora; fechar a janela também pede a liberação. No iPhone libera no toque.
-- `login-power/worker.js`: Worker `visitantes-login` na Cloudflare. Recebe o visitante do UniFi em `/guest/...`, manda para a página e, em `/entrar`, libera o aparelho pela API oficial do UniFi. Variáveis: `PAGINA`, `CONSOLE_ID`, `MINUTOS`. Segredo: `UNIFI_KEY` (nunca no repositório).
+- `login-power/worker.js`: Worker `visitantes-login` na Cloudflare. Recebe o visitante do UniFi em `/guest/...`, manda para a página e, em `/entrar`, libera o aparelho pela API oficial do UniFi. Um só Worker atende vários clientes. Variáveis: `PAGINA`, `MINUTOS` e `CLIENTES`, um JSON como `{"voice":{"host":"endereço do portal deste cliente","console":"id do console"}}`. Segredos: um por cliente, `CHAVE_VOICE`, `CHAVE_<NOME>` (nunca no repositório). O nome usa só letras e números.
 - `login-power/teste.mjs`: teste com um UniFi simulado (`node teste.mjs`).
 - O envio à Cloudflare do projeto `visitantes-voice` agora inclui também o `entrar.js`.

@@ -4,7 +4,7 @@
    Sem o id, a página segue como demonstração e este arquivo não faz nada. */
 (() => {
   const LOGIN = 'https://visitantes-login.voiceambientesinteligentes.workers.dev/entrar';
-  const id = new URLSearchParams(location.search).get('id'), power = document.getElementById('power');
+  const busca = new URLSearchParams(location.search), id = busca.get('id'), c = busca.get('c') || '', power = document.getElementById('power');
   if (!id || !power) return;
   const janelaAndroid = /Android.*; wv\)/.test(navigator.userAgent), PASSEIO = 40;
   const p = document.createElement('button');
@@ -35,7 +35,7 @@
     mostra('Conectando ao Wi-Fi…', '#6db5ff');
     for (let i = 0; i < 2 && estado !== 'ok'; i++) {
       try {
-        const r = await fetch(LOGIN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+        const r = await fetch(LOGIN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, c }) });
         if ((await r.json()).estado === 'ok') estado = 'ok';
       } catch {}
       if (estado !== 'ok' && !i) await new Promise(r => setTimeout(r, 1500));
@@ -65,7 +65,7 @@
   document.querySelectorAll('a[href*="wa.me"]').forEach(a => a.addEventListener('click', entra));
   // Fechou a janela no meio do passeio: libera mesmo assim.
   addEventListener('pagehide', () => {
-    if (estado === 'passeio') navigator.sendBeacon(LOGIN, JSON.stringify({ id }));
+    if (estado === 'passeio') navigator.sendBeacon(LOGIN, JSON.stringify({ id, c }));
   });
   p.addEventListener('click', entra);
 })();
