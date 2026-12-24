@@ -28,6 +28,16 @@
     p.style.transform = 'translate(-50%,0)';
     p.style.pointerEvents = toca ? 'auto' : 'none';
   };
+  // Pela ponte local não há resposta do UniFi: a prova é a própria internet abrir.
+  const temInternet = async () => {
+    for (let i = 0; i < 12; i++) {
+      try {
+        await fetch('https://www.gstatic.com/generate_204?' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(2500) });
+        return true;
+      } catch { await new Promise(r => setTimeout(r, 1000)); }
+    }
+    return false;
+  };
   const entra = async () => {
     if (estado === 'indo' || estado === 'ok') return;
     clearInterval(relogio);
@@ -36,7 +46,8 @@
     for (let i = 0; i < 2 && estado !== 'ok'; i++) {
       try {
         const r = await fetch(LOGIN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, c }) });
-        if ((await r.json()).estado === 'ok') estado = 'ok';
+        const e = (await r.json()).estado;
+        if (e === 'ok' || (e === 'pedido' && await temInternet())) estado = 'ok';
       } catch {}
       if (estado !== 'ok' && !i) await new Promise(r => setTimeout(r, 1500));
     }

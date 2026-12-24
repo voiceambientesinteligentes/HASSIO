@@ -21,7 +21,9 @@ const solta = async (env, site, c) => { if (!c.access.authorized) await unifi(en
 const decide = (env, site, c) => !c ? 'ausente' : c.access && c.access.type === 'GUEST' ? solta(env, site, c) : 'fora';
 const libera = async (env, mac, site) => decide(env, site, await tenta(env, site, mac, 5));
 const comeca = async (env, mac) => libera(env, mac, '/' + escolhe(await lista(env, '')).id);
-const inicio = async (env, mac, c) => comeca(veste(env, c), mac);
+const naPonte = (url, mac) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mac }), signal: AbortSignal.timeout(8000) });
+const pelaPonte = async (url, mac) => (await naPonte(url, mac)).ok ? 'pedido' : erro('ponte');
+const inicio = async (env, mac, c) => clientes(env)[c].ponte ? pelaPonte(clientes(env)[c].ponte, mac) : comeca(veste(env, c), mac);
 const cors = p => ({ 'Access-Control-Allow-Origin': p.origin, 'Access-Control-Allow-Headers': 'content-type', 'Vary': 'Origin', 'Cache-Control': 'no-store' });
 const diz = (p, estado, status) => Response.json({ estado }, { status, headers: cors(p) });
 const falha = p => e => { console.error(e.message); return diz(p, 'falha', 502); };

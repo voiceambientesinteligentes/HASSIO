@@ -1,0 +1,245 @@
+{
+ "label": "Wi-Fi Visitantes",
+ "disabled": false,
+ "info": "Libera o visitante quando ele toca no power da página. Apagar esta aba desfaz tudo.",
+ "env": [
+  {
+   "name": "UNIFI_KEY",
+   "type": "cred",
+   "value": ""
+  }
+ ],
+ "nodes": [
+  {
+   "id": "visit-ev",
+   "type": "server-events",
+   "name": "Pedido do portal",
+   "server": "SERVIDOR_HA",
+   "version": 3,
+   "exposeAsEntityConfig": "",
+   "eventType": "visitantes_liberar",
+   "eventData": "",
+   "waitForRunning": true,
+   "outputProperties": [
+    {
+     "property": "payload",
+     "propertyType": "msg",
+     "value": "",
+     "valueType": "eventData"
+    }
+   ],
+   "x": 130,
+   "y": 80,
+   "wires": [
+    [
+     "visit-1"
+    ]
+   ]
+  },
+  {
+   "id": "visit-1",
+   "type": "function",
+   "name": "Confere e busca o site",
+   "func": "const fim = (texto, cor) => { node.status({ fill: cor || 'red', shape: 'dot', text: texto + ' ' + new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }); return null; };\n\nconst e = msg.payload && msg.payload.event ? msg.payload.event : msg.payload;\nconst mac = String((e && e.mac) || '').toLowerCase();\nif (!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(mac)) return fim('pedido inválido');\n\nconst chave = env.get('UNIFI_KEY');\nif (!chave) return fim('falta colar a chave', 'yellow');\nconst pede = (metodo, caminho, corpo) => { msg.method = metodo; msg.url = 'https://192.168.100.1/proxy/network/integration/v1/sites' + caminho; msg.headers = { 'X-API-KEY': chave, 'Accept': 'application/json', 'Content-Type': 'application/json' }; msg.payload = corpo || ''; return msg; };\nmsg = { mac, volta: 0 };\nreturn pede('GET', '');",
+   "outputs": 1,
+   "timeout": 0,
+   "noerr": 0,
+   "initialize": "",
+   "finalize": "",
+   "libs": [],
+   "x": 340,
+   "y": 80,
+   "wires": [
+    [
+     "visit-h1"
+    ]
+   ]
+  },
+  {
+   "id": "visit-h1",
+   "type": "http request",
+   "name": "UniFi: sites",
+   "method": "use",
+   "ret": "obj",
+   "paytoqs": "ignore",
+   "url": "",
+   "tls": "visit-tls",
+   "persist": false,
+   "proxy": "",
+   "insecureHTTPParser": false,
+   "authType": "",
+   "senderr": false,
+   "headers": [],
+   "x": 540,
+   "y": 80,
+   "wires": [
+    [
+     "visit-2"
+    ]
+   ]
+  },
+  {
+   "id": "visit-2",
+   "type": "function",
+   "name": "Busca o aparelho",
+   "func": "const fim = (texto, cor) => { node.status({ fill: cor || 'red', shape: 'dot', text: texto + ' ' + new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }); return null; };\n\nif (msg.statusCode !== 200) return fim('UniFi recusou: ' + msg.statusCode);\n\nconst chave = env.get('UNIFI_KEY');\nif (!chave) return fim('falta colar a chave', 'yellow');\nconst pede = (metodo, caminho, corpo) => { msg.method = metodo; msg.url = 'https://192.168.100.1/proxy/network/integration/v1/sites' + caminho; msg.headers = { 'X-API-KEY': chave, 'Accept': 'application/json', 'Content-Type': 'application/json' }; msg.payload = corpo || ''; return msg; };\nif (!msg.site) { const s = msg.payload.data || []; msg.site = (s.find(x => x.internalReference === 'default') || s[0] || {}).id; }\nif (!msg.site) return fim('site não encontrado');\nreturn pede('GET', '/' + msg.site + '/clients?filter=' + encodeURIComponent(\"macAddress.eq('\" + msg.mac + \"')\"));",
+   "outputs": 1,
+   "timeout": 0,
+   "noerr": 0,
+   "initialize": "",
+   "finalize": "",
+   "libs": [],
+   "x": 130,
+   "y": 160,
+   "wires": [
+    [
+     "visit-h2"
+    ]
+   ]
+  },
+  {
+   "id": "visit-h2",
+   "type": "http request",
+   "name": "UniFi: aparelho",
+   "method": "use",
+   "ret": "obj",
+   "paytoqs": "ignore",
+   "url": "",
+   "tls": "visit-tls",
+   "persist": false,
+   "proxy": "",
+   "insecureHTTPParser": false,
+   "authType": "",
+   "senderr": false,
+   "headers": [],
+   "x": 330,
+   "y": 160,
+   "wires": [
+    [
+     "visit-3"
+    ]
+   ]
+  },
+  {
+   "id": "visit-3",
+   "type": "function",
+   "name": "Só libera visitante",
+   "func": "const fim = (texto, cor) => { node.status({ fill: cor || 'red', shape: 'dot', text: texto + ' ' + new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }); return null; };\n\nif (msg.statusCode !== 200) return fim('UniFi recusou: ' + msg.statusCode);\nconst c = (msg.payload.data || []).find(x => String(x.macAddress).toLowerCase() === msg.mac);\nif (!c) { if (++msg.volta < 5) return [null, msg]; return fim('aparelho não apareceu'); }\nif (!c.access || c.access.type !== 'GUEST') return fim('não é visitante, nada feito', 'yellow');\nif (c.access.authorized) return fim('já estava liberado', 'green');\n\nconst chave = env.get('UNIFI_KEY');\nif (!chave) return fim('falta colar a chave', 'yellow');\nconst pede = (metodo, caminho, corpo) => { msg.method = metodo; msg.url = 'https://192.168.100.1/proxy/network/integration/v1/sites' + caminho; msg.headers = { 'X-API-KEY': chave, 'Accept': 'application/json', 'Content-Type': 'application/json' }; msg.payload = corpo || ''; return msg; };\nreturn [pede('POST', '/' + msg.site + '/clients/' + c.id + '/actions', { action: 'AUTHORIZE_GUEST_ACCESS', timeLimitMinutes: 480 }), null];",
+   "outputs": 2,
+   "timeout": 0,
+   "noerr": 0,
+   "initialize": "",
+   "finalize": "",
+   "libs": [],
+   "x": 530,
+   "y": 160,
+   "wires": [
+    [
+     "visit-h3"
+    ],
+    [
+     "visit-esp"
+    ]
+   ]
+  },
+  {
+   "id": "visit-esp",
+   "type": "delay",
+   "name": "Espera 1 s",
+   "pauseType": "delay",
+   "timeout": "1",
+   "timeoutUnits": "seconds",
+   "rate": "1",
+   "nbRateUnits": "1",
+   "rateUnits": "second",
+   "randomFirst": "1",
+   "randomLast": "5",
+   "randomUnits": "seconds",
+   "drop": false,
+   "allowrate": false,
+   "outputs": 1,
+   "x": 530,
+   "y": 240,
+   "wires": [
+    [
+     "visit-de-novo"
+    ]
+   ]
+  },
+  {
+   "id": "visit-de-novo",
+   "type": "function",
+   "name": "Tenta de novo",
+   "func": "const fim = (texto, cor) => { node.status({ fill: cor || 'red', shape: 'dot', text: texto + ' ' + new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }); return null; };\nmsg.statusCode = 200; return msg;",
+   "outputs": 1,
+   "timeout": 0,
+   "noerr": 0,
+   "initialize": "",
+   "finalize": "",
+   "libs": [],
+   "x": 330,
+   "y": 240,
+   "wires": [
+    [
+     "visit-2"
+    ]
+   ]
+  },
+  {
+   "id": "visit-h3",
+   "type": "http request",
+   "name": "UniFi: libera",
+   "method": "use",
+   "ret": "obj",
+   "paytoqs": "ignore",
+   "url": "",
+   "tls": "visit-tls",
+   "persist": false,
+   "proxy": "",
+   "insecureHTTPParser": false,
+   "authType": "",
+   "senderr": false,
+   "headers": [],
+   "x": 730,
+   "y": 160,
+   "wires": [
+    [
+     "visit-4"
+    ]
+   ]
+  },
+  {
+   "id": "visit-4",
+   "type": "function",
+   "name": "Resultado",
+   "func": "const fim = (texto, cor) => { node.status({ fill: cor || 'red', shape: 'dot', text: texto + ' ' + new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' }) }); return null; };\nreturn fim(msg.statusCode >= 200 && msg.statusCode < 300 ? 'liberado' : 'UniFi recusou: ' + msg.statusCode, msg.statusCode < 300 ? 'green' : 'red');",
+   "outputs": 1,
+   "timeout": 0,
+   "noerr": 0,
+   "initialize": "",
+   "finalize": "",
+   "libs": [],
+   "x": 910,
+   "y": 160,
+   "wires": [
+    []
+   ]
+  }
+ ],
+ "configs": [
+  {
+   "id": "visit-tls",
+   "type": "tls-config",
+   "name": "UniFi local",
+   "cert": "",
+   "key": "",
+   "ca": "",
+   "certname": "",
+   "keyname": "",
+   "caname": "",
+   "servername": "",
+   "verifyservercert": false,
+   "alpnprotocol": ""
+  }
+ ]
+}
