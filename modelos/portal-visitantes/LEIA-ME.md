@@ -11,5 +11,6 @@ Página de boas-vindas do Wi-Fi de visitantes: botão de power que abre cards de
 
 - `index.html`: V.1. Os cards se amontoam no centro e depois voam para o lugar.
 - `v2.html`: V.2. Os cards saem do botão direto para o lugar, com o mesmo tempo de voo (2,9 s).
+- `v3.html`: V.3. Partículas de luz constroem uma casa 3D que obedece aos controles (WebGL puro, sem biblioteca). Sem WebGL, abre a V.2.
 
-Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2`. Cada envio à Cloudflare substitui todos os arquivos: mandar sempre os dois.
+Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2` e a V.3 em `/v3`. Cada envio à Cloudflare substitui todos os arquivos: mandar sempre os três.
