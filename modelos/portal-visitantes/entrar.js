@@ -1,9 +1,12 @@
 /* Wi-Fi de visitantes: quando a pessoa chega pelo portal (?id=...), o toque no power também libera a internet.
+   No Android a janela do Wi-Fi fecha sozinha assim que a internet é liberada; ali a página espera alguns segundos,
+   com a contagem à vista, para a pessoa brincar com a casa. Tocar no aviso ou no WhatsApp libera na hora.
    Sem o id, a página segue como demonstração e este arquivo não faz nada. */
 (() => {
   const LOGIN = 'https://visitantes-login.voiceambientesinteligentes.workers.dev/entrar';
   const id = new URLSearchParams(location.search).get('id'), power = document.getElementById('power');
   if (!id || !power) return;
+  const janelaAndroid = /Android.*; wv\)/.test(navigator.userAgent), PASSEIO = 40;
   const p = document.createElement('button');
   p.type = 'button';
   p.setAttribute('role', 'status');
@@ -12,7 +15,7 @@
   luz.style.cssText = 'width:9px;height:9px;border-radius:50%;flex:none;transition:background .4s,box-shadow .4s';
   p.append(luz, txt);
   document.body.append(p);
-  let estado = '', some;
+  let estado = '', some, relogio;
   const mostra = (t, cor, toca) => {
     clearTimeout(some);
     const h = document.querySelector('header')?.getBoundingClientRect();
@@ -27,6 +30,7 @@
   };
   const entra = async () => {
     if (estado === 'indo' || estado === 'ok') return;
+    clearInterval(relogio);
     estado = 'indo';
     mostra('Conectando ao Wi-Fi…', '#6db5ff');
     for (let i = 0; i < 2 && estado !== 'ok'; i++) {
@@ -44,6 +48,24 @@
       mostra('Não conectou. Toque para tentar de novo', '#ffb45c', true);
     }
   };
-  power.addEventListener('click', entra);
+  const passeia = () => {
+    if (estado) return;
+    if (!janelaAndroid) return entra();
+    estado = 'passeio';
+    const fim = Date.now() + PASSEIO * 1000;
+    const conta = () => {
+      const s = Math.ceil((fim - Date.now()) / 1000);
+      if (s > 0) mostra(`Internet em ${s} s · Ligar já`, '#6db5ff', true);
+      else entra();
+    };
+    conta();
+    relogio = setInterval(conta, 1000);
+  };
+  power.addEventListener('click', passeia);
+  document.querySelectorAll('a[href*="wa.me"]').forEach(a => a.addEventListener('click', entra));
+  // Fechou a janela no meio do passeio: libera mesmo assim.
+  addEventListener('pagehide', () => {
+    if (estado === 'passeio') navigator.sendBeacon(LOGIN, JSON.stringify({ id }));
+  });
   p.addEventListener('click', entra);
 })();
