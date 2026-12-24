@@ -245,7 +245,7 @@ const depois=(f,ms)=>hora0.push(setTimeout(f,ms));
 const para=()=>{filme.forEach(a=>a.cancel());filme=[];hora0.forEach(clearTimeout);hora0=[]};
 function pose(v,g,t){ /* t em ms desde o toque */
  const i=t-T.monte-(6-v.o)*T.entre,mola=i<=0?0:1-Math.exp(-i/190)*Math.cos(i/150);
- const e=Math.min(1,Math.max(0,(t-T.solta-v.o*T.passo)/T.voa)),p=plana(e),r=1-p,arco=Math.sin(Math.PI*p),calma=calmo?0:1;
+ const e=Math.min(1,Math.max(0,(t-T.solta-v.o*T.passo)/T.voa)),p=plana(e),r=1-p,arco=Math.sin(Math.PI*p),calma=calmo?.45:1;
  const boia=Math.sin(t/420+v.o*1.7)*3.5,pousa=e>.86&&e<1?Math.sin((e-.86)/.14*Math.PI)*.012:0;
  const x=(g.dx+v.m[0]*mola)*r+v.c[0]*arco*.55*calma,y=(g.dy+(v.m[1]+boia)*mola)*r+v.c[1]*arco*.55*calma,ms=g.s*(.1+.9*mola);
  return{x,y,s:ms+(1-ms)*p+v.z*arco*r*1.5*calma-pousa,rx:v.g[0]*arco*calma,ry:v.g[1]*arco*calma,rz:v.m[2]*mola*r+v.g[2]*arco*calma,op:vai(i/220)}}
