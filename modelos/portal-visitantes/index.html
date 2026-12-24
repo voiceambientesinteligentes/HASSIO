@@ -98,7 +98,7 @@ small{font-size:12px;color:var(--sub);font-weight:400}
 body:not(.on) .nota,.voo .nota{opacity:0}
 /* cards ainda apagados enquanto voam */
 .k>*{transition:opacity .7s}
-.k.apagado>*{opacity:.34}
+.k.apagado>*{opacity:.55}
 @media(max-height:800px) and (max-width:719px){
  #palco{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
  #casa{gap:12px}.k{border-radius:32px}.r{width:42px;height:42px}
@@ -233,9 +233,9 @@ const VOO=[
  {o:4,m:[4,28,-20],c:[90,110],g:[-24,14,12],z:.28},
  {o:5,m:[36,14,22],c:[130,-60],g:[16,30,16],z:.26},
  {o:6,m:[-20,-32,-26],c:[-60,130],g:[-20,-26,-14],z:.28}];
-/* tempos em ms: o monte se forma, depois sai um card de cada vez */
-const T={monte:420,entre:115,solta:2050,passo:640,voa:1450};
-const FIM=T.solta+6*T.passo+T.voa;
+/* tempos em ms: o monte se forma e todos os cards voam juntos; ao pousar, ligam em cascata */
+const T={monte:420,entre:110,solta:1900,passo:0,voa:2900,cascata:110};
+const FIM=T.solta+6*T.passo+T.voa+350;
 const vai=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 /* decola devagar, plana e pousa macio */
 const plana=t=>t<=0?0:t>=1?1:t**2.3/(t**2.3+(1-t)**3.1*1.15);
@@ -272,10 +272,10 @@ function abre(){
  K.forEach((e,i)=>{const v=VOO[i],q=[],N=260;for(let k=0;k<=N;k++)q.push(css(pose(v,geo[i],k/N*FIM)));
   e.style.zIndex=20-v.o;e.classList.add('apagado');toca(e,q,{duration:FIM});
   const sai=T.solta+v.o*T.passo;
-  depois(()=>e.style.zIndex=40+v.o,sai+T.voa*.3);
-  depois(()=>{e.classList.remove('apagado');e.classList.add('pousa');if(i===1)climaOn=true;if(i===3)luzOn=true;setTimeout(()=>e.classList.remove('pousa'),1000)},sai+T.voa*.74)});
+  depois(()=>e.style.zIndex=40+v.o,sai+T.voa*.12);
+  depois(()=>{e.classList.remove('apagado');e.classList.add('pousa');if(i===1)climaOn=true;if(i===3)luzOn=true;setTimeout(()=>e.classList.remove('pousa'),1000)},sai+T.voa*.78+v.o*T.cascata)});
  depois(()=>P.classList.add('foi'),620);
- depois(liga,T.solta+T.passo+T.voa*.7);
+ depois(liga,T.solta+T.voa*.74);
  depois(pronto,FIM+30)}
 function fecha(){
  clearTimeout(ouvindo);$('voz').classList.remove('ouve');$('fala').innerHTML=convite;scrollTo(0,0);
