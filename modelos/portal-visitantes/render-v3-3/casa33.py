@@ -1,4 +1,5 @@
 import re,sys
+TELAO=.9
 SRC=open('/home/user/cine/casa_final.py').read().split('# ---------- câmeras ----------')[0]
 def tr(a,b,n=1):
     global SRC
@@ -32,6 +33,7 @@ MARM=marmore('calacatta',(.74,.725,.70),(.42,.39,.35),.16,.26,.016);MPRETO=marmo
 LINHO=tx('linho','fabric.linen',.45,bump=.25,sheen=.25,cor=(.50,.45,.385,.2,.75),sub=.003);CREME=tx('boucle','floor.carpet-wool',.55,bump=.55,sheen=.3,cor=(.62,.575,.51,.1,.3),sub=.004)
 AZUL=tx('veludo','fabric.velvet',.6,bump=.1,sheen=.8,cor=(.055,.075,.085,.05,.3),sub=.002);TERRA=tx('terracota','fabric.linen',.4,bump=.3,sheen=.2,cor=(.27,.125,.07,.2,.75),sub=.003)
 TAPETE=tx('tapete','floor.carpet-wool',.9,bump=.9,sheen=.4,cor=(.46,.425,.375,.1,.3),sub=.008);COURO=tx('couro','fabric.leather',.7,(1,.9,.8),.8,1.6,.8,.2)
+LENCOL=tx('lencol','fabric.linen',.5,bump=.18,sheen=.15,cor=(.74,.715,.67,.2,.75),sub=.002);BORDO=tx('parede_cinema','fabric.velvet',.8,bump=.12,sheen=.7,cor=(.060,.030,.022,.05,.3),sub=.002);CINZA=tx('carpete','floor.carpet-wool',.8,bump=.7,sheen=.3,cor=(.055,.048,.044,.1,.3),sub=.006)
 OURO=liso('bronze',(.34,.235,.135),.34,1)
 from mathutils import noise as _nz
 '''
@@ -88,6 +90,46 @@ tr('CARV,.006);fita(-2.1,-1.2,1.13+i*.29,1.145+i*.29,.38+i*.205-.085,\'sala\')',
 tr("cil(x,5.1,.15,1.95,2.18,OURO,.045,n=40);cil(x,5.1,.12,1.945,1.95,GLOBO,g='cozinha')","cil(x,5.1,.15,1.95,2.18,PRETOM,.045,n=48);cil(x,5.1,.12,1.945,1.95,GLOBO,g='cozinha')")
 tr('vaso(3.9,5.2,.96,.09,.3,PRETO)','')
 a=SRC.index('for r,z,dx in((1.25,4.55,0)');b=SRC.index("ponto(-5,3.9,4.2,55,'sala',.5)");SRC=SRC[:a]+SRC[b:]
+# ---------- caminho até a suíte: escada, patamar e porta ----------
+tr("cx(-1.12,-.88,.0,8,3.6,6.6,BRANCO,0);","cx(-1.12,-.88,.0,4.85,3.6,6.6,BRANCO,0);cx(-1.12,-.88,5.95,8,3.6,6.6,BRANCO,0);cx(-1.12,-.88,4.85,5.95,6.0,6.6,BRANCO,0);")
+tr("cx(-1.0,-.78,-.8,6,3.6,6.75,BRANCO,0);","cx(-1.0,-.78,-.8,4.85,3.6,6.75,BRANCO,0);cx(-1.0,-.78,5.95,6,3.6,6.75,BRANCO,0);cx(-1.0,-.78,4.85,5.95,6.0,6.75,BRANCO,0);cx(-1.17,-.73,4.80,4.86,3.6,6.0,NOG,.004);cx(-1.17,-.73,5.94,6.0,3.6,6.0,NOG,.004);cx(-1.17,-.73,4.80,6.0,6.0,6.06,NOG,.004);")
+a=SRC.index("for i in range(17):cx(-2.15,-1.13");b=SRC.index("# cozinha e jantar");SRC=SRC[:a]+"""for i in range(17):cx(-2.2,-1.13,1.15+i*.218,1.15+i*.218+.27,.20+i*.2-.06,.20+i*.2,NOGX,.006)
+cx(-2.2,-1.12,4.82,6.15,3.50,3.606,NOGX,.006);plano([(-1.15,4.85,3.608),(-.75,4.85,3.608),(-.75,5.95,3.608),(-1.15,5.95,3.608)],CARV)
+malha([(-2.23,1.1,.15),(-2.23,4.85,3.6),(-2.23,4.85,4.6),(-2.23,1.1,1.15)],[(0,1,2,3)],VIDRO);malha([(-2.23,4.85,3.6),(-2.23,6.15,3.6),(-2.23,6.15,4.6),(-2.23,4.85,4.6)],[(0,1,2,3)],VIDRO);malha([(-2.23,6.15,3.6),(-1.13,6.15,3.6),(-1.13,6.15,4.6),(-2.23,6.15,4.6)],[(0,1,2,3)],VIDRO)
+for i in range(4):y=1.5+i*1.0;z=.2+(y-1.15)/.218*.2;spot(-1.18,y,z+.35,14,'sala',95,(-1.8,y,z-.2),.03)
+"""+SRC[b:]
+# vidros abertos: suíte (entre x=-.78 e 1.476) e cinema (vão do meio)
+def porta(x0,x1,y,z0,z1,n,k):
+    w=(x1-x0)/n;s=''
+    for i in range(n):
+        if i!=k:s+=f"plano([({x0+i*w},{y},{z0}),({x0+i*w+w},{y},{z0}),({x0+i*w+w},{y},{z1}),({x0+i*w},{y},{z1})],VIDRO);"
+    q=k+1;s+=f"plano([({x0+q*w+.05},{y-.07},{z0}),({x0+q*w+w},{y-.07},{z0}),({x0+q*w+w},{y-.07},{z1}),({x0+q*w+.05},{y-.07},{z1})],VIDRO);"
+    s+=f"\nfor i in range({n+1}):x={x0}+i*{w};cx(x-.022,x+.022,{y}-.05,{y}+.05,{z0},{z1},PRETOM,.004)\n"
+    return s+f"cx({x0},{x1},{y}-.05,{y}+.05,{z0},{z0}+.012,PRETOM,.002);cx({x0},{x1},{y}-.05,{y}+.05,{z1}-.05,{z1},PRETOM,.004)\n"
+tr("caixilho(-.78,10.5,-.8,3.6,6.72,5);",porta(-.78,10.5,-.8,3.6,6.72,5,0))
+tr("caixilho(-6.5,1.5,1.5,7.0,10.12,4);","\n"+porta(-6.5,1.5,1.5,7.0,10.12,5,2))
+# suíte: enxoval, cabeceira e bancada com medidas e materiais de verdade
+tr("n0=len(S.collection.objects);poltrona(1.0,2.0,-.7,TERRA)","n0=len(S.collection.objects)")
+tr("cil(X,3.0,.004,6.2,6.74,OURO,n=6);anel(X,3.6,5.75,.7,.02,.04,OURO);anel(X,3.6,5.74,.7,.015,.01,luz('anel3',18),'suite')","")
+tr("for k in range(3):a=k*2.094;cil(X+math.cos(a)*.7,3.6+math.sin(a)*.7,.003,5.78,6.74,OURO,n=6)","")
+tr("fofo(X-1.14,X+1.14,3.52,4.2,3.97,4.255,AZUL,.05)","manta(X-1.16,X+1.16,3.50,4.25,3.72,4.265)")
+tr("banheira(8.9,1.7,3.61);",'''def manta(x0,x1,y0,y1,zb,zt):
+    v=[];f=[];nx,ny=120,40;w=x1-x0;q=zt-zb-.05
+    for i in range(nx+1):
+        s=-q+(w+2*q)*i/nx
+        for j in range(ny+1):
+            y=y0+(y1-y0)*j/ny;d=_nz.noise(Vector((s*2.2,y*3,3)))*.022+_nz.noise(Vector((s*6,y*2,9)))*.010
+            if s<0:p=(x0-.015-abs(d)*1.6,y+d,zt+s)
+            elif s>w:p=(x1+.015+abs(d)*1.6,y+d,zt-(s-w))
+            else:p=(x0+s,y+d*.6,zt+.012+d*.6)
+            v.append(p)
+    for i in range(nx):
+        for j in range(ny):a=i*(ny+1)+j;f.append((a,a+ny+1,a+ny+2,a+1))
+    o=malha(v,f,TERRA,suave=True);m=o.modifiers.new('e','SOLIDIFY');m.thickness=.012;m=o.modifiers.new('s','SUBSURF');m.levels=0;m.render_levels=1;return o
+banheira(8.9,1.7,3.61);''')
+SRC=SRC.replace("manta(X-1.16","globals()['_MANTA']=(X-1.16",1)
+tr("banheira(8.9,1.7,3.61);","manta(*_MANTA);banheira(8.9,1.7,3.61);")
+tr('laje(-1.4,11.6,-2.6,6.6,6.75,.36','laje(-1.4,11.6,-2.625,6.6,6.75,.36')
 # céu físico
 a=SRC.index("w=bpy.data.worlds.new('ceu')");SRC=SRC[:a]+'''
 w=bpy.data.worlds.new('ceu');S.world=w;w.use_nodes=True;w.lightgroup='ceu';t=w.node_tree;nn=t.nodes;bg=nn['Background'];sk=nn.new('ShaderNodeTexSky')
@@ -118,10 +160,9 @@ def bota(n,x,y,z=0,rz=0,e=1.):
 P=math.pi
 bota('chair.lounge-midcentury',-4.95,2.75,.028,P/2+.25+LADO);bota('chair.lounge-midcentury',-4.9,4.35,.028,P/2-.2+LADO)
 bota('decor.books-dummy' if 0 else 'decor.books',-6.5,3.4,.34,.5,.8);bota('decor.vase-ceramic',-6.12,3.82,.34);bota('decor.vase-brass',-5.98,4.36,.44,0,.6)
-bota('plant.floor-tall',-8.35,6.75,0,1,1.55);bota('plant.floor-02',-8.4,1.15,0,0,1.35);bota('plant.floor-tall',-2.55,.7,0,2,1.3)
+bota('plant.floor-tall',-8.35,6.75,0,1,1.55);bota('plant.floor-02',-8.4,1.15,0,0,1.35);bota('plant.floor-tall',-2.75,6.9,0,2,1.4)
 bota('cabinet.wood-modern',-7.95,7.55,0,0,.8);bota('decor.vase-tall',-8.2,7.5,.545);bota('decor.books',-7.6,7.52,.545,0,.8)
 bota('ottoman.round',-5.9,5.35,.028,.4,.85)
-bota('art.frame-portrait',-1.14,2.2,1.4,-P/2+LADO,1.0)
 # cozinha
 bota('decor.vase-ceramic',3.75,5.25,.96,0,1.0);bota('plant.table',1.35,5.3,.96,0,1.2);bota('decor.vase-tall',3.98,5.05,.96,1,.8)
 for x,z,n,e in((.45,.95,'plant.table',1.1),(4.7,.95,'decor.vase-tall',1.),(4.95,.95,'decor.vase-ceramic',.8)):bota(n,x,7.75,z,x,e)
@@ -161,3 +202,20 @@ for x in(-6.3,-3.7):spot(x,6.6,6.4,520,'sala',40,(x,7.6,2.2),.05,.9).data.color=
 
 plano([(-1.2,5.3,.007),(-.8,5.3,.007),(-.8,7.3,.007),(-1.2,7.3,.007)],PISOM)
 bota('chair.arm-modern',5.0,2.6,.006,.9+LADO,1.);bota('decor.books',1.9,5.2,.96,.3,.7)
+
+# ---------- suíte ----------
+bota('chair.lounge-midcentury',1.25,3.9,3.63,P/2+1.9+LADO);bota('ottoman.round',1.9,3.1,3.63,.3,.8);
+bota('decor.books',2.95,5.62,4.05,.3,.75);bota('decor.vase-ceramic',6.32,5.70,4.05,0,.8)
+bota('plant.floor-02',9.9,5.2,3.61,1,1.4);bota('cabinet.wood-modern',8.7,5.72,3.61,0,1.);bota('decor.vase-tall',8.4,5.6,4.29,0,1.)
+macia(4.6,2.6,6.6,6,4,150,'suite');spot(4.6,4.6,6.7,220,'suite',60,(4.6,5.95,4.9),.05,.9).data.color=(1,.72,.47)
+for x in(3.0,6.2):
+    for o in list(S.collection.objects):
+        if o.type=='LIGHT' and o.data.type=='POINT' and o.lightgroup=='suite' and abs(o.location.x-x)<.05:o.data.energy=34;o.data.color=(1,.66,.40)
+# ---------- cinema ----------
+plano([(-6.5,1.5,7.125),(1.5,1.5,7.125),(1.5,8,7.125),(-6.5,8,7.125)],CINZA)
+macia(-2.5,4.6,10.05,5.5,4.5,260,'cinema')
+for x in(-6.3,1.3):
+    for y in(2.2,4.1,6.0):spot(x,y+.45,10.0,420,'cinema',52,(x+(-.2 if x<0 else .2),y+.45,7.6),.04,.9).data.color=(1,.70,.44)
+# a tela mostra o mesmo pôr do sol que a página anima (quadro parado em t=20)
+m=bpy.data.materials['telao'];nn=m.node_tree.nodes;em_=[x for x in nn if x.type=='EMISSION'][0];g_=nn.new('ShaderNodeNewGeometry');mp=nn.new('ShaderNodeMapping');mp.inputs['Location'].default_value=(5.85/6.7,0,-7.75/1.9);mp.inputs['Scale'].default_value=(1/6.7,1,1/1.9);sx=nn.new('ShaderNodeSeparateXYZ');cb=nn.new('ShaderNodeCombineXYZ');im=nn.new('ShaderNodeTexImage');im.image=bpy.data.images.load('/home/user/filme/tex/telafilme.png');im.extension='EXTEND';l_=m.node_tree.links
+l_.new(g_.outputs['Position'],mp.inputs[0]);l_.new(mp.outputs[0],sx.inputs[0]);l_.new(sx.outputs[0],cb.inputs[0]);l_.new(sx.outputs[2],cb.inputs[1]);l_.new(cb.outputs[0],im.inputs[0]);l_.new(im.outputs[0],em_.inputs[0]);em_.inputs[1].default_value=3*TELAO
