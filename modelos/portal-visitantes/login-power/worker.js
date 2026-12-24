@@ -1,64 +1,29 @@
-/* Login do Wi-Fi de visitantes da VOICE.
-   O UniFi manda o visitante para /guest/s/<site>/?id=<MAC>; aqui ele segue para a página,
-   e o toque no power chama /entrar, que pede ao UniFi para liberar só aquele aparelho.
-   Variáveis: PAGINA, CONSOLE_ID e MINUTOS. Segredo: UNIFI_KEY. */
 const MAC = /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/;
 const espera = ms => new Promise(r => setTimeout(r, ms));
-let site; // o endereço do site não muda: guarda entre visitas
-
-async function unifi(env, caminho, corpo) {
-  const r = await fetch(`https://api.ui.com/v1/connector/consoles/${env.CONSOLE_ID}/proxy/network/integration/v1${caminho}`, {
-    method: corpo ? 'POST' : 'GET',
-    headers: { 'X-API-KEY': env.UNIFI_KEY, Accept: 'application/json', ...(corpo && { 'Content-Type': 'application/json' }) },
-    body: corpo && JSON.stringify(corpo),
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!r.ok) throw new Error(`UniFi ${r.status} em ${caminho.split('?')[0]}`);
-  return r.json().catch(() => ({}));
-}
-
-async function libera(env, mac) {
-  if (!site) {
-    const { data = [] } = await unifi(env, '/sites');
-    site = (data.find(s => s.internalReference === 'default') || data[0])?.id;
-    if (!site) throw new Error('site não encontrado');
-  }
-  const filtro = encodeURIComponent(`macAddress.eq('${mac}')`);
-  // o aparelho acabou de entrar no Wi-Fi: pode levar alguns segundos para aparecer
-  for (let i = 0; i < 5; i++) {
-    const { data = [] } = await unifi(env, `/sites/${site}/clients?filter=${filtro}`);
-    const c = data.find(x => x.macAddress?.toLowerCase() === mac);
-    if (c) {
-      if (c.access?.type !== 'GUEST') return 'fora';
-      if (!c.access.authorized) await unifi(env, `/sites/${site}/clients/${c.id}/actions`, { action: 'AUTHORIZE_GUEST_ACCESS', timeLimitMinutes: Number(env.MINUTOS) || 480 });
-      return 'ok';
-    }
-    await espera(1200);
-  }
-  return 'ausente';
-}
-
-export default {
-  async fetch(req, env) {
-    const u = new URL(req.url), pagina = new URL(env.PAGINA);
-    if (u.pathname.startsWith('/guest/')) {
-      const mac = (u.searchParams.get('id') || '').toLowerCase();
-      if (MAC.test(mac)) pagina.searchParams.set('id', mac);
-      return new Response(null, { status: 302, headers: { Location: pagina.href, 'Cache-Control': 'no-store' } });
-    }
-    if (u.pathname !== '/entrar') return Response.redirect(pagina.href, 302);
-
-    const cors = { 'Access-Control-Allow-Origin': pagina.origin, 'Access-Control-Allow-Headers': 'content-type', Vary: 'Origin', 'Cache-Control': 'no-store' };
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    const diz = (estado, status = 200) => Response.json({ estado }, { status, headers: cors });
-    if (req.method !== 'POST' || req.headers.get('Origin') !== pagina.origin) return diz('recusado', 403);
-    const mac = String((await req.json().catch(() => ({})))?.id || '').toLowerCase();
-    if (!MAC.test(mac)) return diz('recusado', 400);
-    try {
-      return diz(await libera(env, mac));
-    } catch (e) {
-      console.error(e.message);
-      return diz('falha', 502);
-    }
-  },
-};
+const erro = m => { throw new Error(m); };
+const raiz = env => 'https://api.ui.com/v1/connector/consoles/' + env.CONSOLE_ID + '/proxy/network/integration/v1/sites';
+const chave = env => ({ 'X-API-KEY': env.UNIFI_KEY, 'Accept': 'application/json', 'Content-Type': 'application/json' });
+const pedido = (env, corpo) => ({ method: corpo ? 'POST' : 'GET', headers: chave(env), body: corpo && JSON.stringify(corpo), signal: AbortSignal.timeout(8000) });
+const le = r => r.ok ? r.json().catch(() => ({})) : erro('UniFi ' + r.status);
+const unifi = async (env, caminho, corpo) => le(await fetch(raiz(env) + caminho, pedido(env, corpo)));
+const lista = async (env, caminho) => (await unifi(env, caminho)).data || [];
+const escolhe = s => s.find(x => x.internalReference === 'default') || s[0] || erro('sem site');
+const busca = mac => '/clients?filter=' + encodeURIComponent("macAddress.eq('" + mac + "')");
+const acha = async (env, site, mac) => (await lista(env, site + busca(mac))).find(x => String(x.macAddress).toLowerCase() === mac);
+const tenta = async (env, site, mac, n) => (await acha(env, site, mac)) || (n > 1 ? (await espera(1200), tenta(env, site, mac, n - 1)) : null);
+const ordem = env => ({ action: 'AUTHORIZE_GUEST_ACCESS', timeLimitMinutes: Number(env.MINUTOS) || 480 });
+const solta = async (env, site, c) => { if (!c.access.authorized) await unifi(env, site + '/clients/' + c.id + '/actions', ordem(env)); return 'ok'; };
+const decide = (env, site, c) => !c ? 'ausente' : c.access && c.access.type === 'GUEST' ? solta(env, site, c) : 'fora';
+const libera = async (env, mac, site) => decide(env, site, await tenta(env, site, mac, 5));
+const inicio = async (env, mac) => libera(env, mac, '/' + escolhe(await lista(env, '')).id);
+const cors = p => ({ 'Access-Control-Allow-Origin': p.origin, 'Access-Control-Allow-Headers': 'content-type', 'Vary': 'Origin', 'Cache-Control': 'no-store' });
+const diz = (p, estado, status) => Response.json({ estado }, { status, headers: cors(p) });
+const falha = p => e => { console.error(e.message); return diz(p, 'falha', 502); };
+const leId = async req => String(((await req.json().catch(() => null)) || {}).id || '').toLowerCase();
+const entra = async (env, p, mac) => MAC.test(mac) ? inicio(env, mac).then(x => diz(p, x, 200)).catch(falha(p)) : diz(p, 'recusado', 400);
+const vai = p => new Response(null, { status: 302, headers: { 'Location': p.href, 'Cache-Control': 'no-store' } });
+const portal = (p, mac) => { if (MAC.test(mac)) p.searchParams.set('id', mac); return vai(p); };
+const daPagina = (req, p) => req.method === 'POST' && req.headers.get('Origin') === p.origin;
+const login = async (req, env, p) => req.method === 'OPTIONS' ? new Response(null, { status: 204, headers: cors(p) }) : daPagina(req, p) ? entra(env, p, await leId(req)) : diz(p, 'recusado', 403);
+const rota = (req, env, u, p) => u.pathname === '/entrar' ? login(req, env, p) : portal(p, (u.searchParams.get('id') || '').toLowerCase());
+export default { fetch: (req, env) => rota(req, env, new URL(req.url), new URL(env.PAGINA)) };
