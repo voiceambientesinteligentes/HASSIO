@@ -16,3 +16,10 @@ Página de boas-vindas do Wi-Fi de visitantes: botão de power que abre cards de
 - `v3-2.html`: V.3.2. A mansão em imagem realista (renderizada no Blender/Cycles, uma imagem por luz). A página soma as luzes acesas, por isso os controles continuam reais. Usa os arquivos `c32-*`. Sem recursos de vídeo suficientes, abre a V.3.1. Cena e scripts do render em `render-v3-2/`.
 
 Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2` a V.3 em `/v3` a V.3.1 em `/v3-1` e a V.3.2 em `/v3-2`. Cada envio à Cloudflare substitui todos os arquivos: mandar sempre todos os `.html` e todos os `c32-*`.
+
+## Login pelo power
+
+- `entrar.js`: quando a pessoa chega pelo portal do UniFi (`?id=<MAC>`), o toque no power pede a liberação da internet. Sem o `id`, não faz nada.
+- `login-power/worker.js`: Worker `visitantes-login` na Cloudflare. Recebe o visitante do UniFi em `/guest/...`, manda para a página e, em `/entrar`, libera o aparelho pela API oficial do UniFi. Variáveis: `PAGINA`, `CONSOLE_ID`, `MINUTOS`. Segredo: `UNIFI_KEY` (nunca no repositório).
+- `login-power/teste.mjs`: teste com um UniFi simulado (`node teste.mjs`).
+- O envio à Cloudflare do projeto `visitantes-voice` agora inclui também o `entrar.js`.

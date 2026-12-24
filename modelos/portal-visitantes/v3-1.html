@@ -77,7 +77,7 @@ input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;backgr
 const $=i=>document.getElementById(i),B=document.body,cv=$('c');
 const gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});
 /* sem 3D neste navegador: abre a V.2, que não precisa dele */
-if(!gl)location.replace('v2'+(location.protocol==='file:'?'.html':'')+location.hash);else casa();
+if(!gl)location.replace('v2'+(location.protocol==='file:'?'.html':'')+location.search+location.hash);else casa();
 function casa(){
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,celular=matchMedia('(pointer:coarse)').matches;
 const mix=(a,b,t)=>a+(b-a)*t,lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,t)=>{t=lim((t-a)/(b-a));return t*t*(3-2*t)};
@@ -432,5 +432,6 @@ if(location.hash==='#abrir')setTimeout(abre,700);
 }
 }
 </script>
+<script src="entrar.js"></script>
 </body>
 </html>

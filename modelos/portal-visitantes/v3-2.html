@@ -79,7 +79,7 @@ input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;backgr
 const $=i=>document.getElementById(i),B=document.body,cv=$('c');
 const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});
 /* sem 3D neste aparelho: abre a V.3.1, que por sua vez sabe cair na V.2 */
-if(!gl||gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)<14)location.replace('v3-1'+location.hash);else casa();
+if(!gl||gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)<14)location.replace('v3-1'+location.search+location.hash);else casa();
 function casa(){
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mix=(a,b,t)=>a+(b-a)*t,lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,t)=>{t=lim((t-a)/(b-a));return t*t*(3-2*t)};
@@ -318,5 +318,6 @@ if(location.hash==='#abrir')setTimeout(abre,700);
 }
 }
 </script>
+<script src="entrar.js"></script>
 </body>
 </html>
