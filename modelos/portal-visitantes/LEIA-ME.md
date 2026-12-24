@@ -6,3 +6,10 @@ Página de boas-vindas do Wi-Fi de visitantes: botão de power que abre cards de
 - `index.html` é um arquivo único, com fonte e logo embutidos.
 - Com `#abrir` no fim do endereço, os cards abrem sozinhos.
 - Hospedagem de teste: projeto `visitantes-voice` na Cloudflare (Workers & Pages).
+
+## Versões
+
+- `index.html`: V.1. Os cards se amontoam no centro e depois voam para o lugar.
+- `v2.html`: V.2. Os cards saem do botão direto para o lugar, com o mesmo tempo de voo (2,9 s).
+
+Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2`. Cada envio à Cloudflare substitui todos os arquivos: mandar sempre os dois.
