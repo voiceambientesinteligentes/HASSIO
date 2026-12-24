@@ -13,5 +13,6 @@ Página de boas-vindas do Wi-Fi de visitantes: botão de power que abre cards de
 - `v2.html`: V.2. Os cards saem do botão direto para o lugar, com o mesmo tempo de voo (2,9 s).
 - `v3.html`: V.3. Partículas de luz constroem uma casa 3D que obedece aos controles (WebGL puro, sem biblioteca). Sem WebGL, abre a V.2.
 - `v3-1.html`: V.3.1. A mesma experiência da V.3 com uma casa de alto padrão.
+- `v3-2.html`: V.3.2. A mansão em imagem realista (renderizada no Blender/Cycles, uma imagem por luz). A página soma as luzes acesas, por isso os controles continuam reais. Usa os arquivos `c32-*`. Sem recursos de vídeo suficientes, abre a V.3.1. Cena e scripts do render em `render-v3-2/`.
 
-Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2` a V.3 em `/v3` e a V.3.1 em `/v3-1`. Cada envio à Cloudflare substitui todos os arquivos: mandar sempre os quatro.
+Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2` a V.3 em `/v3` a V.3.1 em `/v3-1` e a V.3.2 em `/v3-2`. Cada envio à Cloudflare substitui todos os arquivos: mandar sempre todos os `.html` e todos os `c32-*`.
