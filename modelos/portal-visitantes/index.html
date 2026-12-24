@@ -96,7 +96,25 @@ small{font-size:12px;color:var(--sub);font-weight:400}
 .zap a.r{width:58px;height:58px}
 .nota{text-align:center;transition:opacity .6s}
 body:not(.on) .nota,.voo .nota{opacity:0}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* cards ainda apagados enquanto voam */
+.k>*{transition:opacity .7s}
+.k.apagado>*{opacity:.34}
+@media(max-height:800px) and (max-width:719px){
+ #palco{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ #casa{gap:12px}.k{border-radius:32px}.r{width:42px;height:42px}
+ .zap{padding:10px 12px 12px 18px}.zap>div+div{margin-top:7px}.zap .w,.zap a.r{height:50px}.zap a.r{width:50px}
+ .sala{padding:11px 18px 14px}.hora{margin-bottom:8px}.hora b{font-size:27px}
+ .par{grid-template-columns:minmax(0,1fr) 124px}#dial{max-width:142px;justify-self:center}#dial div{padding-top:36px}#dial b{font-size:20px}.tela{height:72px}.som{gap:8px}
+ .cena{padding:8px}#cena{height:46px}
+ .trio{height:182px;gap:12px}.dois{gap:12px}.dois .k{border-radius:24px}.col{padding:10px 6px}#tubo,#luz{height:102px}.orbe{width:70px;height:70px}.orbe i{width:37px;height:37px}.ch{height:26px;width:50px}.ch i{width:18px;height:18px}[aria-pressed=true] .ch i{transform:translateX(24px)}.dois .k>span{gap:5px}#alarme svg{width:38px;height:38px}
+}
+@media(min-width:720px){
+ #palco{width:min(100%,860px)}
+ #casa{grid-template:auto auto 1fr auto/minmax(0,1fr) minmax(0,1fr);gap:20px 22px}
+ .zap{grid-area:1/1/2/2}.sala{grid-area:2/1/4/2}.cena{grid-area:1/2/2/3}.trio{grid-area:2/2/4/3;height:auto}.nota{grid-area:4/1/5/3}
+ #cena{height:64px;border-radius:32px;font-size:16px}#cena i{border-radius:32px}.cena{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){#power svg,.anel,.orbe i{animation:none}}
 </style>
 </head>
 <body>
@@ -125,7 +143,7 @@ body:not(.on) .nota,.voo .nota{opacity:0}
 <section class="k cena" aria-label="Cenas"><button id="cena" aria-pressed="false"><i></i><span id="cenaT"></span></button><button class="r" id="prox" aria-label="Próxima cena"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></section>
 
 <div class="trio">
- <section class="k" aria-label="Luz"><div class="col"><span><strong id="luzT"></strong><small>Luz</small></span><div id="tubo"><svg width="46" height="138" aria-hidden="true"><defs><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8CCBFF"/><stop offset="1" stop-color="#1F5BFF"/></linearGradient></defs><path id="agua2" fill="#8CCBFF" opacity=".35"/><path id="agua1" fill="url(#agua)"/></svg><input id="luz" type="range" min="0" max="100" aria-label="Intensidade da luz"></div></div></section>
+ <section class="k" aria-label="Luz"><div class="col"><span><strong id="luzT"></strong><small>Luz</small></span><div id="tubo"><svg width="100%" height="100%" viewBox="0 0 46 138" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8CCBFF"/><stop offset="1" stop-color="#1F5BFF"/></linearGradient></defs><path id="agua2" fill="#8CCBFF" opacity=".35"/><path id="agua1" fill="url(#agua)"/></svg><input id="luz" type="range" min="0" max="100" aria-label="Intensidade da luz"></div></div></section>
  <button class="k" id="voz" aria-label="Simular um comando de voz"><span class="col"><span>Voz</span><span class="orbe"><i></i></span><span id="fala" aria-live="polite"></span></span></button>
  <div class="dois"><button class="k" id="cortina"><span>Cortina<span class="ch"><i></i></span></span></button>
  <button class="k" id="alarme"><span><svg width="50" height="50" viewBox="0 0 50 50" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="25" cy="25" r="21" stroke="#3a3c48" stroke-width="3"/><circle id="arco" cx="25" cy="25" r="21" stroke="url(#az)" stroke-width="4" pathLength="100" stroke-dasharray="100" transform="rotate(-90 25 25)"/><path id="cad" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="alT"></span></span></button></div>
@@ -181,12 +199,12 @@ $('dial').onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-
 /* ---------- líquidos ---------- */
 let ant=0,laco=0,fase=0;
 const hex=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t)))+')';
-let tomAtual=-1;
-function tom(q){const t=Math.round(q*60),R=document.documentElement.style;if(t===tomAtual)return;tomAtual=t;R.setProperty('--bg',hex([23,23,30],[40,40,49],q));R.setProperty('--claro',hex([32,32,41],[53,53,64],q));R.setProperty('--escuro',hex([9,9,13],[22,22,28],q))}
+let tomAtual=-1,preso=false,luzOn=true,climaOn=true;
+function tom(q){if(preso)return;const t=Math.round(q*60),R=document.documentElement.style;if(t===tomAtual)return;tomAtual=t;R.setProperty('--bg',hex([23,23,30],[40,40,49],q));R.setProperty('--claro',hex([32,32,41],[53,53,64],q));R.setProperty('--escuro',hex([9,9,13],[22,22,28],q))}
 function onda(y,amp,f){let d=`M0 ${y+amp*Math.sin(f)}`;for(let x=4;x<=48;x+=4)d+=`L${x} ${(y+amp*Math.sin(f+x/9)).toFixed(1)}`;return d+'V140H0Z'}
 function pinta(t,parado){
  const dt=Math.min(.04,(t-ant)/1000||.016);ant=t;
- if(parado===true);else if(calmo){agua=s.luz;tv=s.temp;vel=0}else{vel+=((s.luz-agua)*70-vel*9)*dt;agua+=vel*dt;tv+=(s.temp-tv)*Math.min(1,dt*9)}
+ if(parado!==true){vel+=(((luzOn?s.luz:0)-agua)*34-vel*8)*dt;agua+=vel*dt;tv+=((climaOn?s.temp:16)-tv)*Math.min(1,dt*3.6)}
  const h=Math.max(0,agua),y=138-h*1.28,amp=h<1?0:1.6+Math.min(6,Math.abs(vel)/28);
  $('agua1').setAttribute('d',h<.6?'':onda(y,amp,t/330));$('agua2').setAttribute('d',h<.6?'':onda(y-3,amp,t/410+2));
  const a=ang(tv),[x1,y1]=pt(A0,66),[x2,y2]=pt(a,66),[x3,y3]=pt(a,14);
@@ -206,65 +224,63 @@ relogio();setInterval(relogio,5000);
 
 /* ---------- abertura: os cards saem do botão, se amontoam e se espalham ---------- */
 const K=[...document.querySelectorAll('.k')];
-/* por card: ordem de saída | monte: x, y, giro | curva do voo: x, y | tombos rx, ry, rz | quanto chega perto da câmera */
+/* por card: ordem de saída | monte: x, y, giro | curva do voo: x, y | inclinação rx, ry, rz | quanto chega perto */
 const VOO=[
- {o:6,m:[6,-8,-4],c:[60,-150],g:[-34,22,10],z:.34},
- {o:3,m:[-16,14,9],c:[-190,-40],g:[26,-44,-16],z:.2},
- {o:4,m:[20,-26,-13],c:[210,-70],g:[-30,48,18],z:.3},
- {o:0,m:[-34,-20,17],c:[-230,120],g:[40,-60,-34],z:.42},
- {o:2,m:[4,30,-22],c:[-70,260],g:[-56,20,26],z:.5},
- {o:1,m:[40,16,24],c:[250,40],g:[30,64,38],z:.38},
- {o:5,m:[-22,-36,-28],c:[190,230],g:[-44,-52,-30],z:.46}];
-const T={monte:360,junta:760,explode:1290,passo:85,voa:1500};
-const FIM=T.explode+6*T.passo+T.voa;
-const sai=t=>1-(1-t)**4,vai=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
-/* pouso macio: chega rápido, passa um fio do ponto e assenta */
-const pouso=t=>t>=1?1:1-Math.exp(-5.6*t)*(Math.cos(5.2*t)+1.05*Math.sin(5.2*t))*(1-t**5);
+ {o:0,m:[4,-6,-5],c:[70,-40],g:[-16,20,5],z:.16},
+ {o:1,m:[-14,12,8],c:[-110,-30],g:[14,-24,-7],z:.12},
+ {o:2,m:[18,-22,-12],c:[130,-20],g:[-14,26,9],z:.18},
+ {o:3,m:[-32,-18,16],c:[-120,90],g:[20,-28,-14],z:.26},
+ {o:4,m:[4,28,-20],c:[90,110],g:[-24,14,12],z:.28},
+ {o:5,m:[36,14,22],c:[130,-60],g:[16,30,16],z:.26},
+ {o:6,m:[-20,-32,-26],c:[-60,130],g:[-20,-26,-14],z:.28}];
+/* tempos em ms: o monte se forma, depois sai um card de cada vez */
+const T={monte:420,entre:115,solta:2050,passo:640,voa:1450};
+const FIM=T.solta+6*T.passo+T.voa;
+const vai=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+/* decola devagar, plana e pousa macio */
+const plana=t=>t<=0?0:t>=1?1:t**2.3/(t**2.3+(1-t)**3.1*1.15);
 let filme=[],hora0=[];
 const toca=(e,q,o)=>{const a=e.animate(q,{fill:'both',easing:'linear',...o});filme.push(a);return a};
 const depois=(f,ms)=>hora0.push(setTimeout(f,ms));
 const para=()=>{filme.forEach(a=>a.cancel());filme=[];hora0.forEach(clearTimeout);hora0=[]};
 function pose(v,g,t){ /* t em ms desde o toque */
- const i=t-T.monte-v.o*50,u=vai(i/T.junta*1.35),mola=i<=0?0:1-Math.exp(-i/120)*Math.cos(i/105);
- const aperto=vai((t-T.explode+260)/260),e=(t-T.explode-v.o*T.passo)/T.voa,p=e<=0?0:pouso(e),lin=Math.min(1,Math.max(0,e)),q=sai(lin);
- /* no monte */
- const boia=Math.sin(t/260+v.o*1.7)*3,mx=g.dx+v.m[0]*mola*(1-.35*aperto),my=g.dy+(v.m[1]+boia)*mola*(1-.35*aperto),ms=g.s*(.1+.9*mola)*(1-.1*aperto);
- /* no voo: curva aberta até o lugar */
- const b=4*q*(1-q)*.5,x=mx*(1-p)+v.c[0]*b,y=my*(1-p)+v.c[1]*b,arco=Math.sin(Math.PI*Math.min(1,q*1.02));
- const s=ms+(1-ms)*p+v.z*arco*(1-lin),r=1-p;
- return{x,y,s,rx:v.g[0]*arco,ry:v.g[1]*arco,rz:v.m[2]*mola*r+v.g[2]*arco*.6,op:Math.min(1,u*2.2)}}
+ const i=t-T.monte-(6-v.o)*T.entre,mola=i<=0?0:1-Math.exp(-i/190)*Math.cos(i/150);
+ const e=Math.min(1,Math.max(0,(t-T.solta-v.o*T.passo)/T.voa)),p=plana(e),r=1-p,arco=Math.sin(Math.PI*p),calma=calmo?0:1;
+ const boia=Math.sin(t/420+v.o*1.7)*3.5,pousa=e>.86&&e<1?Math.sin((e-.86)/.14*Math.PI)*.012:0;
+ const x=(g.dx+v.m[0]*mola)*r+v.c[0]*arco*.55*calma,y=(g.dy+(v.m[1]+boia)*mola)*r+v.c[1]*arco*.55*calma,ms=g.s*(.1+.9*mola);
+ return{x,y,s:ms+(1-ms)*p+v.z*arco*r*1.5*calma-pousa,rx:v.g[0]*arco*calma,ry:v.g[1]*arco*calma,rz:v.m[2]*mola*r+v.g[2]*arco*calma,op:vai(i/220)}}
 const css=p=>({transform:`translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) rotateZ(${p.rz.toFixed(2)}deg) scale(${p.s.toFixed(4)})`,opacity:+p.op.toFixed(3)});
 function mede(){const o=$('power').getBoundingClientRect(),cx=o.x+o.width/2,cy=o.y+o.height/2;
- return K.map(e=>{const r=e.getBoundingClientRect();return{dx:cx-r.x-r.width/2,dy:cy-r.y-r.height/2,s:Math.min(.62,128/Math.sqrt(r.width*r.height)*1.05)}})}
+ return K.map(e=>{const r=e.getBoundingClientRect();return{dx:cx-r.x-r.width/2,dy:cy-r.y-r.height/2,s:Math.min(.66,140/Math.sqrt(r.width*r.height))}})}
 let geo=[];
-function pronto(){para();B.classList.remove('voo');K.forEach(k=>k.style.zIndex='')}
+function pronto(){para();preso=false;luzOn=climaOn=true;K.forEach(k=>k.classList.remove('apagado'));B.classList.remove('voo');K.forEach(k=>k.style.zIndex='')}
 function abre(){
  if(B.classList.contains('on'))return;
  para();cancelAnimationFrame(laco);agua=vel=0;tv=16;ver();relogio();tom(0);
  scrollTo(0,0);geo=mede();B.classList.add('on');
  const P=$('power'),liga=()=>{ant=0;cancelAnimationFrame(laco);laco=requestAnimationFrame(pinta)};
- if(calmo){P.classList.add('foi');liga();return}
  pinta(performance.now(),true);cancelAnimationFrame(laco);agua=vel=0;tv=16;tom(0);
  B.classList.add('voo');$('luzT').textContent='0%';$('graus').textContent='16°';
  /* 1. o botão afunda, acende e estoura em luz */
  toca(P,[{transform:'scale(1)',opacity:1},{transform:'scale(.86)',opacity:1,offset:.42,easing:'cubic-bezier(.2,0,.2,1)'},{transform:'scale(1.12)',opacity:1,offset:.8},{transform:'scale(.7)',opacity:0}],{duration:620});
  const [c]=document.getElementsByClassName('clarao'),on=document.getElementsByClassName('onda');
- toca(c,[{transform:'scale(.1)',opacity:0,offset:0},{transform:'scale(.6)',opacity:1,offset:.1},{transform:'scale(.72)',opacity:.8,offset:.24},{transform:'scale(.5)',opacity:1,offset:.36},{transform:'scale(1.5)',opacity:.85,offset:.45,easing:'ease-out'},{transform:'scale(2.1)',opacity:0,offset:1}],{duration:3400,delay:180});
+ toca(c,[{transform:'scale(.1)',opacity:0},{transform:'scale(.62)',opacity:1,offset:.07},{transform:'scale(.8)',opacity:.75,offset:.2},{transform:'scale(.7)',opacity:.95,offset:.3},{transform:'scale(1.15)',opacity:.7,offset:.55},{transform:'scale(1.7)',opacity:.4,offset:.85},{transform:'scale(2)',opacity:0}],{duration:FIM-180,delay:180});
  toca(on[0],[{transform:'scale(.9)',opacity:.9},{transform:'scale(4.6)',opacity:0}],{duration:1100,delay:260,easing:'cubic-bezier(.1,.7,.3,1)'});
- toca(on[1],[{transform:'scale(.6)',opacity:1},{transform:'scale(8)',opacity:0}],{duration:1300,delay:T.explode+20,easing:'cubic-bezier(.1,.7,.3,1)'});
- /* 2. monte e 3. voo */
- K.forEach((e,i)=>{const v=VOO[i],q=[],N=150;for(let k=0;k<=N;k++)q.push(css(pose(v,geo[i],k/N*FIM)));
-  e.style.zIndex=20-v.o;toca(e,q,{duration:FIM});
-  depois(()=>{e.classList.add('pousa');setTimeout(()=>e.classList.remove('pousa'),1000)},T.explode+v.o*T.passo+T.voa*.52)});
+ toca(on[1],[{transform:'scale(.6)',opacity:1},{transform:'scale(8)',opacity:0}],{duration:1300,delay:T.solta-60,easing:'cubic-bezier(.1,.7,.3,1)'});
+ /* 2. o monte se forma e 3. cada card voa para o seu lugar; 4. ao pousar, ele liga */
+ preso=true;luzOn=climaOn=false;
+ K.forEach((e,i)=>{const v=VOO[i],q=[],N=260;for(let k=0;k<=N;k++)q.push(css(pose(v,geo[i],k/N*FIM)));
+  e.style.zIndex=20-v.o;e.classList.add('apagado');toca(e,q,{duration:FIM});
+  const sai=T.solta+v.o*T.passo;
+  depois(()=>e.style.zIndex=40+v.o,sai+T.voa*.3);
+  depois(()=>{e.classList.remove('apagado');e.classList.add('pousa');if(i===1)climaOn=true;if(i===3)luzOn=true;setTimeout(()=>e.classList.remove('pousa'),1000)},sai+T.voa*.74)});
  depois(()=>P.classList.add('foi'),620);
- /* 4. a casa acende */
- depois(liga,T.explode+T.voa*.62);
+ depois(liga,T.solta+T.passo+T.voa*.7);
  depois(pronto,FIM+30)}
 function fecha(){
  clearTimeout(ouvindo);$('voz').classList.remove('ouve');$('fala').innerHTML=convite;scrollTo(0,0);
  const P=$('power');pronto();cancelAnimationFrame(laco);
  const fim=()=>{para();B.className='';P.classList.remove('foi');ativa=false;n=0;s={...INICIO};tom(0);ver();P.focus({preventScroll:true})};
- if(calmo)return fim();
  geo=mede();B.classList.add('voo');
  K.forEach((e,i)=>{const v=VOO[i],g=geo[i];e.style.zIndex=20-v.o;
   toca(e,[{transform:'none',opacity:1},{transform:`translate3d(${g.dx+v.m[0]}px,${g.dy+v.m[1]}px,0) rotateZ(${v.m[2]}deg) scale(${g.s})`,opacity:1,offset:.72},{transform:`translate3d(${g.dx}px,${g.dy}px,0) rotateZ(0deg) scale(.08)`,opacity:0}],{duration:760,delay:(6-v.o)*38,easing:'cubic-bezier(.55,0,.25,1)'})});
