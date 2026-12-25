@@ -20,7 +20,7 @@ EXTRA={'ext-sala':list(range(81,112,6)),'sala-cozinha':list(range(57,88,6)),'sal
  'ext-cozinha':list(range(81,142,6)),'ext-suite':list(range(81,124,6)),'ext-cinema':list(range(87,148,6)),'sala-cinema':list(range(9,142,6)),'suite-cozinha':list(range(21,148,6)),'cinema-cozinha':list(range(21,166,6))}
 for z,s in enumerate(M.SEGS):
     if SO and s not in SO:continue
-    for f in EXTRA.get(s,[]) if os.environ.get('EXTRA') else range(0,M.nf(s)+1,6):
+    for f in EXTRA.get(s,[])+[M.nf(s)] if os.environ.get('EXTRA') else range(0,M.nf(s)+1,6):
         S.render.filepath=f"{D}{'z' if MODO=='prof' else 'f'}-{s}-{f:03d}.exr"
         if os.path.exists(S.render.filepath):continue
         t0=time.time();S.frame_set(z*1000+f+10);bpy.ops.render.render(write_still=True);print('Q',FM,s,f,round(time.time()-t0,1),flush=True)
