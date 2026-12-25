@@ -11,6 +11,9 @@ def look(x,ev,wb):
 def luz(s,t):
     T=CM.MEIO[s][0];a,b=s.split('-');q=np.array([.92,1,1.12]);u=np.ones(3)
     if s=='ext-sala':k=np.interp(t,[1.5,5.2],[0,1]);w=u+(q-u)*k;e=np.interp(t,[0,3,5,6],[1.0,.9,.7,.65])
+    elif s in CM.DIRETO:
+        # do lado de fora a exposição sobe um pouco, para a noite não ficar escura
+        k=np.interp(t,[1.5,T*.8],[0,1]) if a=='ext' else 1;w=u+(q-u)*k;m=[x[0] for x in CM.MEIO[s][1]];e=np.interp(t,[0]+m+[T],[EV[a]]+{'ext-cozinha':[.95,.5,.15],'ext-suite':[.95,.65],'ext-cinema':[1.0,1.1,1.2],'sala-cinema':[.7,.9,1.1,1.2],'suite-cozinha':[.55,.75,.45,.15],'cinema-cozinha':[1.2,1.1,.9,.45,.15]}[s]+[EV[b]])
     elif s=='suite-cinema':w=q;e=np.interp(t,[0,1.6,3.0,4.6,6.2,7],[.5,.55,.9,1.05,1.2,1.2])
     else:w=q;e=np.interp(t,[0,T],[EV[a],EV[b]])
     return float(e),w

@@ -130,6 +130,8 @@ banheira(8.9,1.7,3.61);''')
 SRC=SRC.replace("manta(X-1.16","globals()['_MANTA']=(X-1.16",1)
 tr("banheira(8.9,1.7,3.61);","manta(*_MANTA);banheira(8.9,1.7,3.61);")
 tr('laje(-1.4,11.6,-2.6,6.6,6.75,.36','laje(-1.4,11.6,-2.625,6.6,6.75,.36')
+# só nos filmes que entram pela frente da cozinha: folha de vidro aberta entre x=-.88 e 1.38
+if A.get('coz'):tr("caixilho(-.88,5.9,1.5,0,3.22,3);","plano([(1.38,1.5,0),(5.9,1.5,0),(5.9,1.5,3.22),(1.38,1.5,3.22)],VIDRO)\nfor x in(-.88,1.38,3.64,5.9):cx(x-.022,x+.022,1.45,1.55,0,3.22,PRETOM,.004)\ncx(-.88,5.9,1.45,1.55,0,.012,PRETOM,.002);cx(-.88,5.9,1.45,1.55,3.17,3.22,PRETOM,.004)\n")
 # céu físico
 a=SRC.index("w=bpy.data.worlds.new('ceu')");SRC=SRC[:a]+'''
 w=bpy.data.worlds.new('ceu');S.world=w;w.use_nodes=True;w.lightgroup='ceu';t=w.node_tree;nn=t.nodes;bg=nn['Background'];sk=nn.new('ShaderNodeTexSky')
