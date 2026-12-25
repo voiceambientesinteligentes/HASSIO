@@ -14,8 +14,9 @@ Página de boas-vindas do Wi-Fi de visitantes: botão de power que abre cards de
 - `v3.html`: V.3. Partículas de luz constroem uma casa 3D que obedece aos controles (WebGL puro, sem biblioteca). Sem WebGL, abre a V.2.
 - `v3-1.html`: V.3.1. A mesma experiência da V.3 com uma casa de alto padrão.
 - `v3-2.html`: V.3.2. A mansão em imagem realista (renderizada no Blender/Cycles, uma imagem por luz). A página soma as luzes acesas, por isso os controles continuam reais. Usa os arquivos `c32-*`. Sem recursos de vídeo suficientes, abre a V.3.1. Cena e scripts do render em `render-v3-2/`.
+- `v3-3.html`: V.3.3. Câmera contínua, sem corte, por fachada, sala, cozinha, suíte e cinema. Em cada parada, a foto tem uma camada por luz, como na V.3.2; entre as paradas toca um filme curto (`c33-<p|l>-<de>-<para>.mp4`, ida e volta), que começa e termina no enquadramento exato das fotos. Sem vídeo, a troca vira fusão; sem 3D, abre a V.3.2. Usa os `c33-*` (`p` = tela em pé, `l` = deitada). Cena, câmera e scripts em `render-v3-3/`; a página-fonte é `render-v3-3/src-V33.html` (gerar com `monta_pagina.py`).
 
-Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2` a V.3 em `/v3` a V.3.1 em `/v3-1` e a V.3.2 em `/v3-2`. Cada envio à Cloudflare substitui todos os arquivos: mandar sempre todos os `.html` e todos os `c32-*`.
+Na URL de teste, a V.1 fica na raiz e a V.2 em `/v2` a V.3 em `/v3` a V.3.1 em `/v3-1` a V.3.2 em `/v3-2` e a V.3.3 em `/v3-3`. Cada envio à Cloudflare substitui todos os arquivos: mandar sempre todos os `.html` todos os `c32-*` e todos os `c33-*`; a lista está em `render-v3-3/arquivos.json`.
 
 ## Login pelo power
 
